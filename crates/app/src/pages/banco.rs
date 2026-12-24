@@ -384,6 +384,9 @@ fn BankView(profile: ExamProfile) -> Element {
                 button { class: "btn", r#type: "button", onclick: import_json, "Importar banco (JSON)…" }
             }
             h3 { "Copia completa" }
+            p { class: "muted",
+                Link { to: crate::app::Route::Ayuda { s: crate::ui::guide::SECTION_BACKUPS.to_string() }, "Cómo guardar y restaurar copias (guía de uso)" }
+            }
             p { class: "muted", "Un solo archivo con todo: banco, exámenes, tests hechos, repaso y ajustes. Guárdalo de vez en cuando (por ejemplo, en una carpeta sincronizada en la nube) y restáuralo en otro ordenador o si algo sale mal." }
             div { class: "row",
                 button { class: "btn", r#type: "button", onclick: save_backup, "Guardar copia completa…" }

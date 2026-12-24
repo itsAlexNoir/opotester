@@ -3,7 +3,7 @@ use opotester_core::ExamProfile;
 use opotester_store::{Store, queries};
 
 use crate::Boot;
-use crate::pages::{banco::Banco, progreso::Progreso, home::Home, import::Importar, import_exam::ImportarExamen, nuevo::Nuevo, preview::Preview, repaso::Repaso, resultado::Resultado, test::Test};
+use crate::pages::{banco::Banco, progreso::Progreso, home::Home, import::Importar, import_exam::ImportarExamen, nuevo::Nuevo, preview::Preview, ayuda::Ayuda, repaso::Repaso, resultado::Resultado, test::Test};
 
 const CSS: &str = include_str!("../assets/app.css");
 /// The logo mark, drawn inline so it works offline and in dark mode.
@@ -32,6 +32,8 @@ pub enum Route {
     ImportarExamen {},
     #[route("/vista-previa")]
     Preview {},
+    #[route("/ayuda?:s")]
+    Ayuda { s: String },
 }
 
 /// Profiles and the chosen one, shared by every page.
@@ -158,6 +160,7 @@ fn Shell() -> Element {
                     Link { class: "nav-link", active_class: "active", to: Route::Banco {}, "Banco" }
                     Link { class: "nav-link", active_class: "active", to: Route::Importar {}, "Importar" }
                     Link { class: "nav-link", active_class: "active", to: Route::Preview {}, "Vista previa de pregunta" }
+                    Link { class: "nav-link", active_class: "active", to: Route::Ayuda { s: String::new() }, "Ayuda" }
                 }
             }
             main { class: "content",
@@ -187,6 +190,7 @@ fn Shell() -> Element {
                     Link { class: "sheet-link", to: Route::Banco {}, onclick: move |_| more_open.set(false), "Banco de preguntas" }
                     Link { class: "sheet-link", to: Route::Importar {}, onclick: move |_| more_open.set(false), "Importar preguntas o examen" }
                     Link { class: "sheet-link", to: Route::Preview {}, onclick: move |_| more_open.set(false), "Vista previa de pregunta" }
+                    Link { class: "sheet-link", to: Route::Ayuda { s: String::new() }, onclick: move |_| more_open.set(false), "Ayuda: guía de uso" }
                 }
             }
         }

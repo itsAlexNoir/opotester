@@ -1,3 +1,4 @@
+pub mod ayuda;
 pub mod banco;
 pub mod home;
 pub mod import;

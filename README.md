@@ -52,7 +52,9 @@
 4. **Nuevo test** → *Simulacro oficial* → **Empezar test**.
 
 The step-by-step manual, including the question file formats and how to import official exams, is in
-[`docs/guia-de-uso.md`](docs/guia-de-uso.md) (Spanish, like the app).
+[`docs/guia-de-uso.md`](docs/guia-de-uso.md) (Spanish, like the app). The same file is built into the app
+(**Ayuda**, in the sidebar or the phone's *Más* sheet); passages for one platform are fenced with
+`<!-- app:desktop -->` / `app:mobile` / `app:omit` / `app:inapp` … `<!-- /app -->` comments (see `crates/app/src/ui/guide.rs`).
 
 Your data lives in `~/Library/Application Support/OpoTester/opotester.db` on macOS and
 `%LOCALAPPDATA%\OpoTester\opotester.db` on Windows (set `OPOTESTER_DB=/path/to.db` to use another file). On Android

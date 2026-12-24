@@ -150,6 +150,9 @@ pub fn Importar() -> Element {
                     "Elige uno o varios archivos «NN_tema_preguntas.md». Verás qué se va a importar antes de escribir nada."
                 }
             }
+            p { class: "muted",
+                Link { to: crate::app::Route::Ayuda { s: crate::ui::guide::SECTION_MARKDOWN_FORMAT.to_string() }, "Formato de los archivos de preguntas (guía de uso)" }
+            }
         }
 
         section { class: "panel",

@@ -1,11 +1,15 @@
+<!-- app:omit -->
 <p align="center"><img src="../assets/logo/wordmark-light.png" alt="OpoTester" width="420"></p>
+<!-- /app -->
 
 # Guía de uso de OpoTester
 
-OpoTester es una aplicación de escritorio para preparar oposiciones tipo test: haces simulacros con la
-puntuación real del examen, repasas lo que fallas cuando toca, ves tu progreso y mantienes tu propio banco de
-preguntas. Todo funciona sin conexión y tus datos se quedan en tu ordenador.
+OpoTester es una aplicación para preparar oposiciones tipo test, en el ordenador (macOS y Windows) y en el
+móvil (Android): haces simulacros con la puntuación real del examen, repasas lo que fallas cuando toca, ves tu
+progreso y mantienes tu propio banco de preguntas. Todo funciona sin conexión y tus datos se quedan en tu
+dispositivo.
 
+<!-- app:omit -->
 **Índice**
 
 1. [Instalar y abrir](#1-instalar-y-abrir)
@@ -20,7 +24,9 @@ preguntas. Todo funciona sin conexión y tus datos se quedan en tu ordenador.
 10. [Problemas frecuentes](#10-problemas-frecuentes)
 
 ---
+<!-- /app -->
 
+<!-- app:omit -->
 ## 1. Instalar y abrir
 
 1. Abre `Opotester_0.1.0_aarch64.dmg` y arrastra **Opotester** a **Aplicaciones**.
@@ -36,6 +42,17 @@ lo pida. Por dentro es la misma aplicación: abajo tienes la barra *Inicio · Nu
 (en *Más* están Banco, Importar y el cambio de examen). En un test, el botón **Mapa** abre la lista de
 preguntas, el botón *Atrás* de Android vuelve a la pantalla anterior y la pantalla no se apaga mientras
 contestas. Para importar, pulsa **Elegir archivos…** y selecciona uno o varios `.md` (o el PDF del examen).
+<!-- /app -->
+
+<!-- app:inapp -->
+## 1. Tus datos y el selector de examen
+<!-- /app -->
+
+<!-- app:mobile -->
+En el móvil tienes abajo la barra *Inicio · Nuevo · Repaso · Progreso · Más* (en *Más* están Banco, Importar y el
+cambio de examen). En un test, el botón **Mapa** abre la lista de preguntas, el botón *Atrás* de Android vuelve a
+la pantalla anterior y la pantalla no se apaga mientras contestas.
+<!-- /app -->
 
 Tus datos (preguntas, tests hechos, repaso) están en un único archivo:
 `~/Library/Application Support/OpoTester/opotester.db` (macOS), `%LOCALAPPDATA%\OpoTester\opotester.db`
@@ -48,7 +65,8 @@ Los simulacros y el banco se recuerdan entre sesiones.
 
 ## 2. Primeros pasos en cinco minutos
 
-1. **Importar** (menú de la izquierda) → pulsa **Elegir carpeta…** y elige la carpeta con tus archivos de
+1. **Importar** (menú de la izquierda; en el móvil, pestaña *Más*) → pulsa **Elegir carpeta…** (en el móvil,
+   **Elegir archivos…** y marca todos los que quieras) y elige la carpeta con tus archivos de
    preguntas (`01_tema_preguntas.md`, `02_…`). Pulsa **Analizar**, revisa el resumen y pulsa **Importar**.
 2. **Nuevo test** → **Simulacro oficial** → **Empezar test**.
 3. Contesta. Cuando termines, **Finalizar → Finalizar y ver la nota**.
@@ -70,7 +88,8 @@ convocatorias anteriores; la tercera, para mover tu banco entre ordenadores.
 
 **Pasos**
 
-1. Pulsa **Elegir carpeta…** (o **Elegir archivo…** para uno solo). También puedes escribir la ruta.
+1. Pulsa **Elegir carpeta…** (o **Elegir archivo…** para uno solo). También puedes escribir la ruta. En el
+   móvil, pulsa **Elegir archivos…** y marca uno o varios.
 2. Elige a qué **temario** corresponden los números de tema de los nombres de archivo.
 3. Pulsa **Analizar**. Antes de escribir nada verás, archivo por archivo, cuántas preguntas se han leído, los
    **avisos** (cosas menores, como una alternativa sin espacio) y los **errores** (preguntas que no se pueden
@@ -144,7 +163,7 @@ aplicación; no hay que instalar nada.
 
 **Pasos**
 
-1. Elige la **carpeta del examen** (con el PDF del cuestionario y el de la plantilla de respuestas; se busca
+1. Elige la **carpeta del examen** (en el móvil, marca a la vez el PDF del cuestionario y el de la plantilla; con el PDF del cuestionario y el de la plantilla de respuestas; se busca
    en la carpeta y hasta dos niveles de subcarpetas) o el PDF del cuestionario. Si la plantilla está en otro sitio, indícala
    aparte. Si hay una plantilla provisional y otra definitiva, la definitiva corrige a la provisional.
 2. Elige las **reglas de puntuación** del examen (por ejemplo, *Tecnólogos OPI · D3 2023*, con penalización
@@ -166,6 +185,7 @@ En **Banco → Copia de seguridad y exportación**: **Exportar banco (JSON)** gu
 claves, explicaciones y temas; **Importar banco (JSON)…** las carga en otra instalación. Para copiar todo
 (también tus tests y tu repaso), usa la [copia completa](#9-copias-de-seguridad).
 
+<!-- app:desktop -->
 ### 3.4 Desde la terminal (opcional)
 
 ```sh
@@ -174,6 +194,7 @@ opotester-cli import    ruta/a/carpeta          # importar
 opotester-cli import-exam carpeta-examen --profile tecnologos-opi-d3 --year 2026
 opotester-cli stats                             # preguntas por tema
 ```
+<!-- /app -->
 
 ---
 
@@ -239,6 +260,7 @@ La pantalla es una **lista que se recorre con scroll**: todas las preguntas segu
 - **Salir:** el test **se guarda solo** tras cada cambio. Si cierras la aplicación o sales, al volver a
   **Inicio** puedes seguir exactamente donde estabas, con el reloj correcto.
 
+<!-- app:desktop -->
 ### Atajos de teclado
 
 Pulsa **?** en el test para verlos.
@@ -253,6 +275,7 @@ Pulsa **?** en el test para verlos.
 | `F` | Marcar como dudosa |
 | `⌫` | Borrar la respuesta (modo examen) |
 | `?` | Mostrar la ayuda |
+<!-- /app -->
 
 ### Terminar
 
@@ -382,7 +405,7 @@ saca tu historial de tests a una hoja de cálculo.
 
 ## 10. Problemas frecuentes
 
-**«No hay archivos *_preguntas.md en esa carpeta».** Los archivos deben terminar en `_preguntas.md` y
+**«No hay archivos `*_preguntas.md` en esa carpeta».** Los archivos deben terminar en `_preguntas.md` y
 empezar por el número de tema (`07_…`).
 
 **Una pregunta sale con error en el análisis.** Abre el archivo en la línea indicada: lo habitual es una
@@ -398,7 +421,16 @@ disponible sin conexión y vuelve a analizar.
 tribunal no coincide con la que calcula la aplicación (la anulada y la reserva que la sustituye). Revisa la
 tabla de claves y las preguntas anuladas.
 
+<!-- app:omit -->
 **No me deja abrir la aplicación.** Clic derecho → **Abrir** (ver [Instalar y abrir](#1-instalar-y-abrir)).
+<!-- /app -->
 
+<!-- app:desktop -->
 **Quiero empezar de cero.** Con la aplicación cerrada, mueve `~/Library/Application Support/OpoTester/`
 a otra carpeta: se creará una base de datos nueva al abrir. Si te arrepientes, devuélvela a su sitio.
+<!-- /app -->
+
+<!-- app:mobile -->
+**Quiero empezar de cero.** Haz antes una **copia completa** si quieres poder volver. Después, en Android:
+*Ajustes → Apps → OpoTester → Almacenamiento → Borrar datos*.
+<!-- /app -->

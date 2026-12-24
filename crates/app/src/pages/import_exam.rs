@@ -184,6 +184,9 @@ pub fn ImportarExamen() -> Element {
         header { class: "page-head",
             h1 { "Examen oficial (PDF)" }
             p { class: "muted", "Lee el cuestionario y la plantilla de respuestas del tribunal. Las preguntas anuladas y las de reserva se detectan solas; los temas se proponen y puedes corregirlos." }
+            p { class: "muted",
+                Link { to: crate::app::Route::Ayuda { s: crate::ui::guide::SECTION_OFFICIAL_EXAMS.to_string() }, "Cómo importar un examen oficial (guía de uso)" }
+            }
         }
         section { class: "panel",
             div { class: "row",
