@@ -1,23 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-label="OpoTester">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b7bff"/><stop offset="1" stop-color="#2a45b8"/></linearGradient>
-    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="14" stdDeviation="18" flood-color="#0b1a5c" flood-opacity=".35"/></filter>
+    <linearGradient id="gloss" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="16" stdDeviation="20" flood-color="#0b1a5c" flood-opacity=".32"/></filter>
   </defs>
-  <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#bg)"/>
+  <!-- tile on the macOS icon grid: 824 px with a 100 px margin -->
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#gloss)"/>
   <!-- answer sheet -->
-  <g filter="url(#sh)">
-    <rect x="232" y="200" width="560" height="624" rx="72" fill="#fff"/>
+  <rect x="252" y="212" width="520" height="600" rx="68" fill="#fff" filter="url(#sh)"/>
+  <!-- options A and C -->
+  <g fill="none" stroke="#b3bde3" stroke-width="28">
+    <circle cx="372" cy="352" r="48"/>
+    <circle cx="372" cy="672" r="48"/>
   </g>
-  <!-- option rows: A, B (chosen), C -->
-  <g fill="none" stroke="#c4ccea" stroke-width="30" stroke-linecap="round">
-    <circle cx="352" cy="352" r="50"/>
-    <circle cx="352" cy="672" r="50"/>
+  <g fill="#d9dff3">
+    <rect x="470" y="330" width="222" height="44" rx="22"/>
+    <rect x="470" y="650" width="222" height="44" rx="22"/>
   </g>
-  <g fill="#dfe4f5">
-    <rect x="450" y="332" width="250" height="40" rx="20"/>
-    <rect x="450" y="652" width="250" height="40" rx="20"/>
-  </g>
-  <circle cx="352" cy="512" r="64" fill="#3454d1"/>
-  <path d="M322 514 L343 536 L386 484" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
-  <rect x="450" y="492" width="250" height="40" rx="20" fill="#3454d1"/>
+  <!-- option B, chosen -->
+  <circle cx="372" cy="512" r="66" fill="#2f4fd0"/>
+  <path d="M340 514 L362 537 L406 486" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="470" y="490" width="222" height="44" rx="22" fill="#2f4fd0"/>
 </svg>
