@@ -6,7 +6,7 @@ use std::path::{Path, PathBuf};
 pub enum ReadError {
     #[error(
         "{0} es un archivo en la nube que aún no está descargado en este equipo. \
-         Márcalo como «disponible sin conexión» en tu cliente (Nextcloud, iCloud…) y vuelve a intentarlo"
+         Márcalo como «disponible sin conexión» en tu cliente de sincronización y vuelve a intentarlo"
     )]
     NotDownloaded(PathBuf),
     #[error("no se puede leer {0}: {1}")]

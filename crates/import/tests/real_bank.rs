@@ -1,5 +1,5 @@
 //! Runs the importer over the real question bank. Skipped when `source_materials` is absent
-//! (for example on a machine that does not have the Nextcloud folder).
+//! (for example on a machine without the source materials folder).
 
 use std::collections::HashSet;
 use std::path::Path;

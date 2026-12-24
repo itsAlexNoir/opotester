@@ -355,7 +355,7 @@ orientativa.
 **Banco → Copia de seguridad y exportación → Copia completa.**
 
 - **Guardar copia completa…** crea **un solo archivo** (`.db`) con todo: banco, exámenes oficiales, tests
-  hechos, repaso y ajustes. Guárdalo de vez en cuando, por ejemplo en tu Nextcloud.
+  hechos, repaso y ajustes. Guárdalo de vez en cuando, por ejemplo en una carpeta sincronizada en la nube.
 - **Restaurar una copia…** la carga en esta o en otra instalación. Antes de sustituir nada te muestra lo que
   contiene (preguntas, tests, exámenes) y te pide confirmación, y **guarda una copia de lo que tenías** en la
   carpeta `backups` junto a tu base de datos, para poder deshacerlo. Si el archivo no es una copia válida de
@@ -377,7 +377,7 @@ pregunta sin cuatro alternativas, sin clave en el párrafo de respuestas o con d
 **«No encuentro el PDF del cuestionario».** Indica el PDF del cuestionario directamente en lugar de la
 carpeta. Y comprueba que tienes `pdftotext` (`brew install poppler`).
 
-**Un PDF de Nextcloud no se lee.** Si el archivo está solo «en línea» (no descargado), ábrelo o márcalo como
+**Un PDF en la nube no se lee.** Si el archivo está solo «en línea» (no descargado), ábrelo o márcalo como
 disponible sin conexión y vuelve a analizar.
 
 **Al importar un examen aparecen avisos de sustituciones.** Significa que la lista de sustituciones del

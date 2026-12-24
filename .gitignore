@@ -40,8 +40,6 @@ secrets/
 
 # ── Project data (never commit) ──────────────────────
 /source_materials
-*.nextcloud
-.nextcloud-sync.db
 .sync_*.db
 ._sync_*
 
@@ -82,3 +80,6 @@ desktop.ini
 
 # ── Local notes ──────────────────────────────────────
 PLAN.md
+
+# ── Local tool state ─────────────────────────────────
+data/vectordb/
