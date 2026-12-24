@@ -62,17 +62,14 @@ pub fn ImportarExamen() -> Element {
     let pick = move |what: u8| {
         move |_| {
             spawn(async move {
-                let mut dialog = rfd::AsyncFileDialog::new().set_title(match what {
-                    0 => "Carpeta del examen",
-                    1 => "PDF del cuestionario",
-                    _ => "PDF de la plantilla de respuestas",
-                });
-                if what > 0 {
-                    dialog = dialog.add_filter("PDF", &["pdf"]);
-                }
-                let chosen = if what == 0 { dialog.pick_folder().await } else { dialog.pick_file().await };
-                if let Some(h) = chosen {
-                    let text = h.path().display().to_string();
+                let chosen = if what == 0 {
+                    crate::platform::pick_folder("Carpeta del examen").await
+                } else {
+                    let title = if what == 1 { "PDF del cuestionario" } else { "PDF de la plantilla de respuestas" };
+                    crate::platform::pick_files(title, "PDF", &["pdf"], false).await.into_iter().next().map(|f| f.path)
+                };
+                if let Some(p) = chosen {
+                    let text = p.display().to_string();
                     if what == 2 {
                         key_path.set(text);
                     } else {
@@ -191,7 +188,9 @@ pub fn ImportarExamen() -> Element {
         section { class: "panel",
             div { class: "row",
                 input { class: "input grow", r#type: "text", placeholder: "Carpeta del examen o PDF del cuestionario", value: "{path}", oninput: move |e| path.set(e.value()) }
-                button { class: "btn", r#type: "button", onclick: pick(0), "Elegir carpeta…" }
+                if crate::platform::CAN_PICK_FOLDER {
+                    button { class: "btn", r#type: "button", onclick: pick(0), "Elegir carpeta…" }
+                }
                 button { class: "btn", r#type: "button", onclick: pick(1), "Elegir PDF…" }
             }
             div { class: "row",
@@ -344,7 +343,7 @@ mod tests {
 
     fn real_draft() -> Option<Draft> {
         let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../source_materials");
-        if !root.join("cuestionarios/2026").exists() || std::process::Command::new("pdftotext").arg("-v").output().is_err() {
+        if !root.join("cuestionarios/2026").exists() || !opotester_import::pdf_text::available() {
             return None;
         }
         let files = resolve_files(&root.join("cuestionarios/2026"), None, None).ok()?;

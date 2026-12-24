@@ -13,6 +13,7 @@ thiserror.workspace = true
 regex = "1"
 zip = { version = "4", default-features = false, features = ["deflate"] }
 quick-xml = "0.38"
+pdfium-render = { version = "0.9", default-features = false, features = ["pdfium_latest", "thread_safe"] }
 
 [dev-dependencies]
 insta = { version = "1", features = ["json"] }

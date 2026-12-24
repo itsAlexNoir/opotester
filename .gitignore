@@ -80,6 +80,15 @@ desktop.ini
 
 # ── Local notes ──────────────────────────────────────
 PLAN.md
+PLAN-*.md
 
 # ── Local tool state ─────────────────────────────────
 data/vectordb/
+
+# PDFium binaries (tools/fetch_pdfium.sh)
+third_party/
+
+# Signing keys
+*.jks
+*.keystore
+*.p12

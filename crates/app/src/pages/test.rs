@@ -173,6 +173,8 @@ fn TestView(data: SessionData) -> Element {
     let mut times = use_signal(|| data.items.iter().map(|i| i.time_spent_ms).collect::<Vec<i64>>());
     let mut paused = use_signal(|| None::<i64>);
     let mut dialog = use_signal(|| Dialog::None);
+    // Phones show the question map as a bottom sheet instead of a side column.
+    let mut map_open = use_signal(|| false);
     let mut strike_mode = use_signal(|| false);
     let mut toast = use_signal(|| None::<String>);
     let mut warned = use_signal(|| 0u8);
@@ -385,7 +387,10 @@ fn TestView(data: SessionData) -> Element {
             }
         }
     });
+    // A 90-minute mock exam must not lock the phone.
+    use_hook(|| crate::platform::keep_screen_on(true));
     use_drop(|| {
+        crate::platform::keep_screen_on(false);
         let _ = document::eval("if (window.__opoKey) { window.removeEventListener('keydown', window.__opoKey); window.__opoKey = null; } if (window.__opoObs) { window.__opoObs.disconnect(); }");
     });
 
@@ -466,7 +471,8 @@ fn TestView(data: SessionData) -> Element {
                     }
                 }
                 div { class: "test-actions",
-                    button { class: "btn small", r#type: "button", title: "Atajos de teclado (?)", onclick: move |_| dialog.set(Dialog::Help), "?" }
+                    button { class: "btn small only-narrow", r#type: "button", onclick: move |_| map_open.set(true), "Mapa" }
+                    button { class: "btn small hide-touch", r#type: "button", title: "Atajos de teclado (?)", onclick: move |_| dialog.set(Dialog::Help), "?" }
                     Link { class: "btn small", to: Route::Home {}, title: "Tu progreso queda guardado", "Salir" }
                     button { class: "btn primary", r#type: "button", disabled: finishing(), onclick: move |_| dialog.set(Dialog::Finish), "Finalizar" }
                 }
@@ -534,8 +540,14 @@ fn TestView(data: SessionData) -> Element {
                         button { class: "btn primary big", r#type: "button", onclick: move |_| dialog.set(Dialog::Finish), "Finalizar el test" }
                     }
                 }
-                aside { class: "test-nav", "aria-label": "Navegador de preguntas",
-                    h3 { "Preguntas" }
+                if map_open() {
+                    div { class: "sheet-backdrop only-narrow", onclick: move |_| map_open.set(false) }
+                }
+                aside { class: if map_open() { "test-nav open" } else { "test-nav" }, "aria-label": "Navegador de preguntas",
+                    div { class: "map-head",
+                        h3 { "Preguntas" }
+                        button { class: "btn small only-narrow", r#type: "button", onclick: move |_| map_open.set(false), "Cerrar" }
+                    }
                     div { class: "nav-grid",
                         for pos in 0..n {
                             {
@@ -551,7 +563,7 @@ fn TestView(data: SessionData) -> Element {
                                 if st.flagged { class.push_str(" flagged"); }
                                 if pos == cur { class.push_str(" current"); }
                                 rsx! {
-                                    button { key: "{pos}", class: "{class}", r#type: "button", title: "Pregunta {pos + 1}", onclick: move |_| goto.call(pos), "{pos + 1}" }
+                                    button { key: "{pos}", class: "{class}", r#type: "button", title: "Pregunta {pos + 1}", onclick: move |_| { map_open.set(false); goto.call(pos); }, "{pos + 1}" }
                                 }
                             }
                         }

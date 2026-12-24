@@ -394,3 +394,115 @@ kbd { font: 600 .8rem var(--mono); padding: 1px 7px; border-radius: 5px; border:
 .pager { margin-top: 12px; }
 .exam-table td:nth-child(3) select { min-width: 6.5rem; }
 .banner.warn { background: var(--warn-soft); color: var(--text); border: 1px solid var(--warn); margin-top: 12px; }
+
+/* ───────── Phones and touch (Android) ─────────
+   One stylesheet for every screen. Below 640 px the sidebar becomes a tab bar at the bottom,
+   cards run edge to edge and every control is at least 44 px high. */
+.bottom-nav, .sheet, .sheet-backdrop, .only-narrow { display: none; }
+.sheet-backdrop { position: fixed; inset: 0; z-index: 54; background: rgb(10 14 22 / 50%); }
+
+@media (max-width: 1000px) {
+  .only-narrow.btn, button.only-narrow { display: inline-block; }
+  div.only-narrow.sheet-backdrop { display: block; }
+  /* The question map as a bottom sheet (it is a side column on wide windows). */
+  .test-nav { display: none; }
+  .test-nav.open {
+    display: block; position: fixed; left: 0; right: 0; bottom: 0; top: auto; z-index: 55;
+    max-height: 65vh; border-radius: 18px 18px 0 0; padding: 14px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgb(0 0 0 / 30%);
+  }
+  .test-nav.open .nav-grid { grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .test-nav.open .nav-cell:not(.mini) { height: 38px; font-size: .85rem; }
+  .map-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .map-head h3 { margin: 0; }
+}
+@media (min-width: 1001px) { .map-head { display: block; } }
+@media (pointer: coarse) { .hide-touch { display: none; } }
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  .shell { grid-template-columns: minmax(0, 1fr); height: 100dvh; }
+  .sidebar { display: none; }
+  .content { padding: 16px 14px calc(var(--tab-h) + env(safe-area-inset-bottom) + 20px); }
+  .shell:has(.test) .content { padding-bottom: 28px; }
+  h1 { font-size: 1.4rem; }
+
+  :root { --tab-h: 58px; }
+  .bottom-nav {
+    display: grid; grid-template-columns: repeat(5, 1fr); position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    height: calc(var(--tab-h) + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom);
+    background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .shell:has(.test) .bottom-nav { display: none; }
+  .tab-link {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 0;
+    font: inherit; font-size: .72rem; color: var(--muted); text-decoration: none; background: transparent; border: 0; cursor: pointer;
+  }
+  .tab-link.active { color: var(--accent); font-weight: 600; }
+  .tab-icon { display: block; width: 24px; height: 24px; }
+  .tab-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .tab-icon svg circle { fill: currentColor; stroke: none; }
+
+  .sheet-backdrop { display: block; }
+  .sheet {
+    display: flex; flex-direction: column; gap: 6px; position: fixed; left: 0; right: 0; bottom: 0; z-index: 55;
+    background: var(--surface); border-radius: 18px 18px 0 0; padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    box-shadow: 0 -10px 40px rgb(0 0 0 / 30%);
+  }
+  .sheet .field { margin-bottom: 8px; }
+  .sheet-link { display: block; padding: 14px 10px; border-radius: 10px; color: var(--text); text-decoration: none; font-size: 1.02rem; }
+  .sheet-link:active { background: var(--surface-2); }
+
+  /* Controls: 44 px minimum touch targets, 16 px text so the keyboard does not zoom the page. */
+  .btn { min-height: 44px; padding: 9px 16px; }
+  .btn.small { min-height: 40px; padding: 6px 12px; }
+  .input, select { min-height: 44px; font-size: 16px; }
+  .panel { padding: 14px 14px; border-radius: 14px; }
+  .row { gap: 8px; }
+  .grow { flex-basis: 100%; }
+  .presets { grid-template-columns: 1fr; }
+  .form-grid { grid-template-columns: 1fr; }
+  .tabs { overflow-x: auto; }
+  .tab { white-space: nowrap; min-height: 40px; }
+
+  /* Question cards run edge to edge; whole options are the tap target. */
+  .q-card { padding: 14px 12px; border-radius: 14px; }
+  .q-stem { font-size: 1.05rem; }
+  .q-option { grid-template-columns: 32px 1fr auto; padding: 12px 10px; min-height: 52px; gap: 10px; }
+  .q-letter { width: 32px; height: 32px; }
+  .q-strike { opacity: 1; width: 44px; height: 44px; font-size: 1.05rem; }
+  .q-flag { min-height: 36px; padding: 4px 12px; }
+  .prose { overflow-wrap: anywhere; hyphens: auto; }
+  /* A wide formula scrolls inside its own block, never the whole page. */
+  .q-stem, .q-text, .prose { max-width: 100%; }
+  math[display="block"] { max-width: 100%; }
+  .q-text math, .q-stem math { max-width: 100%; }
+
+  /* Test bar: two rows (name and clock, then counts and buttons). */
+  .test-bar { gap: 6px 10px; padding: 8px 10px; margin: -4px -4px 12px; border-radius: 12px; position: sticky; top: 0; }
+  .test-title { flex: 1 1 auto; }
+  .test-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 46vw; font-size: .95rem; }
+  .timer-box { margin-left: auto; }
+  .timer-text { font-size: 1.15rem; }
+  .test-stats { order: 3; flex: 1 1 100%; justify-content: space-between; font-size: .85rem; }
+  .test-actions { order: 4; flex: 1 1 100%; justify-content: flex-end; }
+  .test-actions .btn.primary { flex: 1; }
+  .toast { bottom: 20px; max-width: 90vw; text-align: center; }
+  .dialog { padding: 18px 16px; border-radius: 16px 16px 0 0; align-self: end; }
+  .overlay { place-items: end center; padding: 0; }
+
+  /* Wide tables scroll sideways inside their own box; the page itself never does. */
+  .table:not(.keys) { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; white-space: nowrap; }
+  .table:not(.keys) .stem-cell, .table:not(.keys) td.stem-cell { white-space: normal; min-width: 16rem; }
+  .table th, .table td { padding: 10px 10px; }
+  .exam-table .stem-cell { max-width: none; }
+  .exam-table select { max-width: none; width: 100%; }
+  .heat-row { grid-template-columns: minmax(7rem, 9rem) repeat(12, minmax(1.7rem, 1fr)); }
+
+  /* Bank: the editor takes the whole screen width. */
+  .bank-line { flex-wrap: wrap; }
+  .bank-tags { display: none; }
+  .editor-grid { grid-template-columns: 1fr; }
+  .score-number { font-size: 2.4rem; }
+  .stat-row { grid-template-columns: repeat(2, 1fr); }
+}

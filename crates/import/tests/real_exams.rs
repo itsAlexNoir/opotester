@@ -1,5 +1,5 @@
 //! The two official D3 exams, from the real PDFs. Skipped when `source_materials` is missing
-//! or `pdftotext` is not installed.
+//! or the PDFium library is not found (`tools/fetch_pdfium.sh`).
 
 use std::path::{Path, PathBuf};
 
@@ -10,7 +10,7 @@ fn root() -> PathBuf {
 }
 
 fn available() -> bool {
-    root().exists() && std::process::Command::new("pdftotext").arg("-v").output().is_ok()
+    root().exists() && opotester_import::pdf_text::available()
 }
 
 #[test]

@@ -23,18 +23,45 @@ fn is_placeholder(path: &Path) -> bool {
     std::fs::metadata(path).is_ok_and(|m| m.st_flags() & SF_DATALESS != 0)
 }
 
-#[cfg(not(target_os = "macos"))]
+/// OneDrive and other Windows sync clients mark files that are not on disk with these attributes.
+#[cfg(windows)]
+fn is_placeholder(path: &Path) -> bool {
+    use std::os::windows::fs::MetadataExt;
+    std::fs::metadata(path).is_ok_and(|m| windows_attributes_mean_cloud_only(m.file_attributes()))
+}
+
+#[cfg(not(any(target_os = "macos", windows)))]
 fn is_placeholder(_path: &Path) -> bool {
     false
 }
 
-/// Reading a placeholder fails with `EDEADLK` ("Resource deadlock avoided") on macOS.
+/// `FILE_ATTRIBUTE_OFFLINE`, `FILE_ATTRIBUTE_RECALL_ON_OPEN` and `FILE_ATTRIBUTE_RECALL_ON_DATA_ACCESS`.
+#[cfg_attr(not(any(windows, test)), allow(dead_code))]
+fn windows_attributes_mean_cloud_only(attributes: u32) -> bool {
+    const OFFLINE: u32 = 0x0000_1000;
+    const RECALL_ON_OPEN: u32 = 0x0004_0000;
+    const RECALL_ON_DATA_ACCESS: u32 = 0x0040_0000;
+    attributes & (OFFLINE | RECALL_ON_OPEN | RECALL_ON_DATA_ACCESS) != 0
+}
+
+/// `ERROR_CLOUD_FILE_*` (362–395): the sync provider is not running, the file is not hydrated, etc.
+#[cfg_attr(not(any(windows, test)), allow(dead_code))]
+fn windows_error_is_cloud_file(code: i32) -> bool {
+    (362..=395).contains(&code)
+}
+
+/// Reading a placeholder fails with `EDEADLK` ("Resource deadlock avoided") on macOS and with an
+/// `ERROR_CLOUD_FILE_*` code on Windows.
 fn is_deadlock(err: &std::io::Error) -> bool {
     #[cfg(target_os = "macos")]
     {
         err.raw_os_error() == Some(11)
     }
-    #[cfg(not(target_os = "macos"))]
+    #[cfg(windows)]
+    {
+        err.raw_os_error().is_some_and(windows_error_is_cloud_file)
+    }
+    #[cfg(not(any(target_os = "macos", windows)))]
     {
         let _ = err;
         false
@@ -60,6 +87,15 @@ pub fn read_text(path: &Path) -> Result<String, ReadError> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn windows_cloud_files_are_recognised() {
+        assert!(windows_attributes_mean_cloud_only(0x0040_0020), "recall on data access + archive");
+        assert!(windows_attributes_mean_cloud_only(0x1000));
+        assert!(!windows_attributes_mean_cloud_only(0x20), "a normal archive file");
+        assert!(windows_error_is_cloud_file(362) && windows_error_is_cloud_file(395));
+        assert!(!windows_error_is_cloud_file(5), "access denied is not a cloud error");
+    }
 
     #[test]
     fn reads_a_normal_file_and_reports_a_missing_one() {

@@ -1,5 +1,6 @@
 [application]
 name = "OpoTester"
+android_main_activity = "android/MainActivity.kt"
 
 [bundle]
 identifier = "es.opotester.app"
@@ -7,8 +8,27 @@ publisher = "OpoTester"
 short_description = "Simulacros y repaso para oposiciones tipo test"
 long_description = "Tests tipo test para oposiciones: simulacros oficiales con su puntuación, repaso espaciado, progreso y banco de preguntas. Todo local."
 category = "Education"
-icon = ["icons/32x32.png", "icons/128x128.png", "icons/icon.icns"]
+icon = ["icons/32x32.png", "icons/128x128.png", "icons/icon.icns", "icons/icon.ico"]
 copyright = "OpoTester"
+# PDFium for reading exam PDFs. Run `tools/fetch_pdfium.sh --stage <mac-arm64|win-x64>` before bundling.
+resources = ["../../third_party/bundle/pdfium.bin", "../../third_party/bundle/LICENSE-pdfium"]
 
 [bundle.macos]
 minimum_system_version = "11.0"
+
+[bundle.windows]
+icon_path = "icons/icon.ico"
+# Windows 11 ships WebView2; this installs it only if a stripped-down system lacks it.
+webview_install_mode = { DownloadBootstrapper = { silent = true } }
+
+[bundle.windows.nsis]
+install_mode = "CurrentUser"
+installer_icon = "icons/icon.ico"
+languages = ["Spanish"]
+
+[android]
+# Android 9 and later: their WebView is updated through the Play Store and understands MathML.
+min_sdk = 28
+target_sdk = 34
+compile_sdk = 35
+proguard_rules = ["android/proguard-rules.pro"]

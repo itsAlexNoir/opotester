@@ -1,5 +1,5 @@
 //! Phase 5 done-criterion: the 2026 and 2023 D3 exams can be played with their final keys and
-//! official scoring. Skipped without `source_materials` / `pdftotext`.
+//! official scoring. Skipped without `source_materials` / the PDFium library.
 
 use std::path::{Path, PathBuf};
 
@@ -12,7 +12,7 @@ fn root() -> PathBuf {
 }
 
 fn available() -> bool {
-    root().join("cuestionarios").exists() && std::process::Command::new("pdftotext").arg("-v").output().is_ok()
+    root().join("cuestionarios").exists() && opotester_import::pdf_text::available()
 }
 
 fn import(store: &Store, year: &str, profile_id: &str) -> String {

@@ -3,6 +3,7 @@
 
 pub mod exam_pdf;
 pub mod markdown;
+pub mod pdf_text;
 pub mod problem;
 pub mod scan;
 pub mod source;

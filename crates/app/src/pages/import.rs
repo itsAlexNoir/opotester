@@ -90,10 +90,23 @@ pub fn Importar() -> Element {
     let pick = move |folder: bool| {
         move |_| {
             spawn(async move {
-                let dialog = rfd::AsyncFileDialog::new().set_title(if folder { "Carpeta con archivos «*_preguntas.md»" } else { "Archivo de preguntas" });
-                let chosen = if folder { dialog.pick_folder().await } else { dialog.add_filter("Markdown", &["md"]).pick_file().await };
-                if let Some(h) = chosen {
-                    path.set(h.path().display().to_string());
+                if folder {
+                    if let Some(dir) = crate::platform::pick_folder("Carpeta con archivos «*_preguntas.md»").await {
+                        path.set(dir.display().to_string());
+                    }
+                    return;
+                }
+                // Several files: they land in one folder (on Android, a fresh cache folder), so the
+                // whole selection is analysed as one batch.
+                let files = crate::platform::pick_files("Archivos de preguntas", "Markdown", &["md", "markdown", "txt"], crate::platform::IS_MOBILE).await;
+                match files.as_slice() {
+                    [] => {}
+                    [one] => path.set(one.path.display().to_string()),
+                    [first, ..] => {
+                        if let Some(dir) = first.path.parent() {
+                            path.set(dir.display().to_string());
+                        }
+                    }
                 }
             });
         }
@@ -130,7 +143,13 @@ pub fn Importar() -> Element {
         }
         header { class: "page-head",
             h1 { "Importar preguntas" }
-            p { class: "muted", "Elige un archivo o una carpeta de archivos «NN_tema_preguntas.md». Verás qué se va a importar antes de escribir nada." }
+            p { class: "muted",
+                if crate::platform::CAN_PICK_FOLDER {
+                    "Elige un archivo o una carpeta de archivos «NN_tema_preguntas.md». Verás qué se va a importar antes de escribir nada."
+                } else {
+                    "Elige uno o varios archivos «NN_tema_preguntas.md». Verás qué se va a importar antes de escribir nada."
+                }
+            }
         }
 
         section { class: "panel",
@@ -138,12 +157,16 @@ pub fn Importar() -> Element {
                 input {
                     class: "input grow",
                     r#type: "text",
-                    placeholder: "/ruta/a/la/carpeta o archivo.md",
+                    placeholder: if crate::platform::CAN_PICK_FOLDER { "/ruta/a/la/carpeta o archivo.md" } else { "Archivos elegidos" },
                     value: "{path}",
                     oninput: move |e| path.set(e.value()),
                 }
-                button { class: "btn", r#type: "button", onclick: pick(true), "Elegir carpeta…" }
-                button { class: "btn", r#type: "button", onclick: pick(false), "Elegir archivo…" }
+                if crate::platform::CAN_PICK_FOLDER {
+                    button { class: "btn", r#type: "button", onclick: pick(true), "Elegir carpeta…" }
+                    button { class: "btn", r#type: "button", onclick: pick(false), "Elegir archivo…" }
+                } else {
+                    button { class: "btn", r#type: "button", onclick: pick(false), "Elegir archivos…" }
+                }
             }
             label { class: "field inline",
                 span { class: "field-label", "Los números de tema de los nombres de archivo corresponden al temario" }

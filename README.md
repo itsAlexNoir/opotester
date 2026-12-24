@@ -54,12 +54,17 @@
 The step-by-step manual, including the question file formats and how to import official exams, is in
 [`docs/guia-de-uso.md`](docs/guia-de-uso.md) (Spanish, like the app).
 
-Your data lives in `~/Library/Application Support/OpoTester/opotester.db` (set `OPOTESTER_DB=/path/to.db` to use
-another file).
+Your data lives in `~/Library/Application Support/OpoTester/opotester.db` on macOS and
+`%LOCALAPPDATA%\OpoTester\opotester.db` on Windows (set `OPOTESTER_DB=/path/to.db` to use another file). On Android
+it is private to the app: move it between devices with **Banco → Guardar / Restaurar copia completa**.
+
+**Platforms:** macOS (Apple silicon), Windows 11 (NSIS installer, built by CI) and Android phones (sideloaded APK,
+Android 9+). All three share the same code; the phone layout (bottom tab bar, question-map sheet) switches on
+below 640 px wide.
 
 ## Build from source
 
-Requires a recent stable Rust toolchain. PDF exam import also needs `pdftotext` (`brew install poppler`).
+Requires a recent stable Rust toolchain. PDF exam import uses the PDFium library: run `tools/fetch_pdfium.sh` once (it downloads it into `third_party/`).
 
 ```sh
 cargo run -p opotester-app --release      # run the app
@@ -76,6 +81,25 @@ cd crates/app
 ```
 
 The bundles are written to `target/dx/opotester/bundle/macos/macos/`.
+
+**Windows 11 installer** (CI builds it, see `.github/workflows/ci.yml`; locally on a Windows machine):
+
+```sh
+tools/fetch_pdfium.sh && tools/fetch_pdfium.sh --stage win-x64
+cd crates/app && dx bundle --release --platform desktop --package-types nsis
+```
+
+**Android APK** (needs the Android SDK + NDK, JDK 17+, `rustup target add aarch64-linux-android`):
+
+```sh
+tools/fetch_pdfium.sh                      # includes the Android libraries
+cd crates/app
+dx bundle --release --platform android --target aarch64-linux-android --no-default-features --features mobile
+cd ../.. && tools/android_icons.sh release # OpoTester launcher icon, rebuilds the APK
+OPOTESTER_KEYSTORE=~/keys/opotester.jks tools/sign_android.sh   # sideloadable, signed APK
+```
+
+`adb logcat -s OpoTester` shows the app's diagnostics. The signing key never goes in the repository.
 
 ## Command line
 
@@ -121,8 +145,10 @@ Design notes:
 ## Status
 
 All the planned phases are built (core, importers, test screen, review loop, official exams, progress and bank,
-packaging). Not yet checked by hand: the countdown reaching zero with auto-submit, pause/resume, and the native
-file dialogs. The macOS bundle is unsigned.
+packaging). Android was checked on an emulator (import of Markdown and official-exam PDFs, backup save/restore,
+tests, resuming after the app is killed, a countdown that expired while the app was closed, back button, release
+build with R8). The Windows build and installer are produced and smoke-tested by CI only; they have not been run on
+a real Windows 11 machine yet. Nothing is code-signed (macOS, Windows, Android sideload key is yours).
 
 ## Licence
 

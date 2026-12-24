@@ -114,29 +114,41 @@ fn Shell() -> Element {
         }
     });
 
+    // System back (Android): previous screen, or leave the app from the first one.
+    let nav = use_navigator();
+    use_future(move || async move {
+        loop {
+            crate::platform::wait_back().await;
+            if nav.can_go_back() {
+                nav.go_back();
+            } else {
+                crate::platform::leave_app();
+            }
+        }
+    });
+
     let current = selected.read().clone();
+    let change_profile = use_callback({
+        let store = store.clone();
+        move |id: String| {
+            selected.set(id.clone());
+            let store = store.clone();
+            spawn(async move {
+                if let Err(err) = store.call(move |c| queries::set_setting(c, queries::SELECTED_PROFILE, &id)).await {
+                    error.set(Some(err.to_string()));
+                }
+            });
+        }
+    });
+    let mut more_open = use_signal(|| false);
+
     rsx! {
         div { class: "shell",
             aside { class: "sidebar",
                 div { class: "brand", span { class: "brand-mark", role: "img", "aria-label": "OpoTester", dangerous_inner_html: LOGO } "OpoTester" }
                 label { class: "field",
                     span { class: "field-label", "Examen" }
-                    select {
-                        value: "{current}",
-                        onchange: move |e| {
-                            let id = e.value();
-                            selected.set(id.clone());
-                            let store = store.clone();
-                            spawn(async move {
-                                if let Err(err) = store.call(move |c| queries::set_setting(c, queries::SELECTED_PROFILE, &id)).await {
-                                    error.set(Some(err.to_string()));
-                                }
-                            });
-                        },
-                        for p in all.read().iter() {
-                            option { key: "{p.id}", value: "{p.id}", selected: p.id == current, "{p.name}" }
-                        }
-                    }
+                    ProfileSelect { all, current: current.clone(), on_change: change_profile }
                 }
                 nav { class: "nav",
                     Link { class: "nav-link", active_class: "active", to: Route::Home {}, "Inicio" }
@@ -154,6 +166,50 @@ fn Shell() -> Element {
                 }
                 Outlet::<Route> {}
             }
+            // Phones: tabs at the bottom; the sidebar is hidden by CSS.
+            nav { class: "bottom-nav", "aria-label": "Navegación",
+                Link { class: "tab-link", active_class: "active", to: Route::Home {}, onclick: move |_| more_open.set(false), span { class: "tab-icon", dangerous_inner_html: ICON_HOME } "Inicio" }
+                Link { class: "tab-link", active_class: "active", to: Route::Nuevo {}, onclick: move |_| more_open.set(false), span { class: "tab-icon", dangerous_inner_html: ICON_PLAY } "Nuevo" }
+                Link { class: "tab-link", active_class: "active", to: Route::Repaso {}, onclick: move |_| more_open.set(false), span { class: "tab-icon", dangerous_inner_html: ICON_REVIEW } "Repaso" }
+                Link { class: "tab-link", active_class: "active", to: Route::Progreso {}, onclick: move |_| more_open.set(false), span { class: "tab-icon", dangerous_inner_html: ICON_CHART } "Progreso" }
+                button { class: if more_open() { "tab-link active" } else { "tab-link" }, r#type: "button", "aria-expanded": "{more_open()}", onclick: move |_| more_open.toggle(),
+                    span { class: "tab-icon", dangerous_inner_html: ICON_MORE }
+                    "Más"
+                }
+            }
+            if more_open() {
+                div { class: "sheet-backdrop", onclick: move |_| more_open.set(false) }
+                div { class: "sheet", role: "dialog", "aria-label": "Más opciones",
+                    label { class: "field",
+                        span { class: "field-label", "Examen" }
+                        ProfileSelect { all, current: current.clone(), on_change: change_profile }
+                    }
+                    Link { class: "sheet-link", to: Route::Banco {}, onclick: move |_| more_open.set(false), "Banco de preguntas" }
+                    Link { class: "sheet-link", to: Route::Importar {}, onclick: move |_| more_open.set(false), "Importar preguntas o examen" }
+                    Link { class: "sheet-link", to: Route::Preview {}, onclick: move |_| more_open.set(false), "Vista previa de pregunta" }
+                }
+            }
         }
     }
 }
+
+/// The exam chooser, used in the sidebar and in the phone's «Más» sheet.
+#[component]
+fn ProfileSelect(all: Signal<Vec<ExamProfile>>, current: String, on_change: Callback<String>) -> Element {
+    rsx! {
+        select {
+            value: "{current}",
+            onchange: move |e| on_change.call(e.value()),
+            for p in all.read().iter() {
+                option { key: "{p.id}", value: "{p.id}", selected: p.id == current, "{p.name}" }
+            }
+        }
+    }
+}
+
+// Tab icons: 24 px outlines that take the text colour.
+const ICON_HOME: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg>"#;
+const ICON_PLAY: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>"#;
+const ICON_REVIEW: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5l2 2M20 4v5h-5M20 12a8 8 0 0 1-14 5l-2-2M4 20v-5h5"/></svg>"#;
+const ICON_CHART: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/></svg>"#;
+const ICON_MORE: &str = r#"<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>"#;

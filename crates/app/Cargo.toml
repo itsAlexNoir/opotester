@@ -14,12 +14,24 @@ path = "src/main.rs"
 opotester-core.workspace = true
 opotester-store.workspace = true
 opotester-import.workspace = true
-tokio = { version = "1", features = ["rt", "time"] }
+tokio = { version = "1", features = ["rt", "time", "sync"] }
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
-rfd = "0.18"
-dioxus = { version = "=0.7.10", features = ["desktop", "router"] }
+dioxus = { version = "=0.7.10", features = ["router"] }
 pulldown-cmark = { version = "0.13", default-features = false, features = ["html"] }
 pulldown-latex = "0.8"
+dirs = "6"
+
+[features]
+default = ["desktop"]
+desktop = ["dioxus/desktop", "dep:rfd"]
+mobile = ["dioxus/mobile", "dep:jni", "dep:ndk-context"]
+
+[target.'cfg(not(target_os = "android"))'.dependencies]
+rfd = { version = "0.18", optional = true }
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = { version = "0.21", optional = true }
+ndk-context = { version = "0.1", optional = true }
 
 [dev-dependencies]
 dioxus-ssr = "=0.7.10"

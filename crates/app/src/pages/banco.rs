@@ -106,17 +106,21 @@ fn BankView(profile: ExamProfile) -> Element {
                     "bank-csv" => ("banco-opotester.csv", "csv"),
                     _ => ("resultados-opotester.csv", "csv"),
                 };
-                let Some(file) = rfd::AsyncFileDialog::new().set_file_name(name).add_filter(ext, &[ext]).save_file().await else { return };
-                let made = store
-                    .call(move |c| match kind {
-                        "bank-json" => export::bank_json(c),
-                        "bank-csv" => export::bank_csv(c),
-                        _ => export::results_csv(c),
-                    })
-                    .await;
-                let outcome = match made {
-                    Ok(content) => file.write(content.as_bytes()).await.map(|()| format!("Guardado en {}", file.path().display())).map_err(|e| e.to_string()),
-                    Err(e) => Err(e.to_string()),
+                let store = store.clone();
+                let Some(outcome) = crate::platform::save_with(name, ext, ext, || async move {
+                    store
+                        .call(move |c| match kind {
+                            "bank-json" => export::bank_json(c),
+                            "bank-csv" => export::bank_csv(c),
+                            _ => export::results_csv(c),
+                        })
+                        .await
+                        .map(String::into_bytes)
+                        .map_err(|e| e.to_string())
+                })
+                .await
+                else {
+                    return;
                 };
                 notice.set(Some(match outcome {
                     Ok(m) => Notice::Ok(m),
@@ -130,8 +134,14 @@ fn BankView(profile: ExamProfile) -> Element {
         move |_| {
             let store = store.clone();
             spawn(async move {
-                let Some(file) = rfd::AsyncFileDialog::new().set_title("Banco exportado (JSON)").add_filter("JSON", &["json"]).pick_file().await else { return };
-                let content = String::from_utf8(file.read().await);
+                let Some(file) = crate::platform::pick_files("Banco exportado (JSON)", "JSON", &["json"], false).await.into_iter().next() else { return };
+                let content = match tokio::fs::read(&file.path).await {
+                    Ok(bytes) => String::from_utf8(bytes),
+                    Err(e) => {
+                        notice.set(Some(Notice::Err(format!("No se pudo leer el archivo: {e}"))));
+                        return;
+                    }
+                };
                 let outcome = match content {
                     Ok(text) => store.call(move |c| export::import_bank_json(c, &text)).await.map_err(|e| e.to_string()),
                     Err(_) => Err("el archivo no es texto UTF-8".to_string()),
@@ -153,20 +163,27 @@ fn BankView(profile: ExamProfile) -> Element {
             let store = store.clone();
             spawn(async move {
                 let name = format!("opotester-{}.db", stamp(now_ms()));
-                let Some(file) = rfd::AsyncFileDialog::new().set_file_name(name).add_filter("Copia de OpoTester", &["db"]).save_file().await else { return };
-                let dest = file.path().to_path_buf();
-                let shown = dest.display().to_string();
-                match store.call(move |c| backup::backup_to(c, &dest)).await {
-                    Ok(()) => notice.set(Some(Notice::Ok(format!("Copia completa guardada en {shown}")))),
-                    Err(e) => notice.set(Some(Notice::Err(format!("No se pudo guardar la copia: {e}")))),
+                let scratch = crate::platform::cache_dir().join(format!("backup-{}.db", std::process::id()));
+                let made = crate::platform::save_with(&name, "Copia de OpoTester", "db", move || async move {
+                    let tmp = scratch.clone();
+                    store.call(move |c| backup::backup_to(c, &tmp)).await.map_err(|e| e.to_string())?;
+                    let bytes = tokio::fs::read(&scratch).await.map_err(|e| e.to_string());
+                    let _ = tokio::fs::remove_file(&scratch).await;
+                    bytes
+                })
+                .await;
+                match made {
+                    None => {}
+                    Some(Ok(msg)) => notice.set(Some(Notice::Ok(format!("Copia completa. {msg}")))),
+                    Some(Err(e)) => notice.set(Some(Notice::Err(format!("No se pudo guardar la copia: {e}")))),
                 }
             });
         }
     };
     let choose_backup = move |_| {
         spawn(async move {
-            let Some(file) = rfd::AsyncFileDialog::new().set_title("Copia de seguridad de OpoTester").add_filter("Copia de OpoTester", &["db"]).pick_file().await else { return };
-            let path = file.path().to_path_buf();
+            let Some(file) = crate::platform::pick_files("Copia de seguridad de OpoTester", "Copia de OpoTester", &["db"], false).await.into_iter().next() else { return };
+            let path = file.path;
             let probe = path.clone();
             match tokio::task::spawn_blocking(move || backup::inspect(&probe)).await {
                 Ok(Ok(info)) => pending_restore.set(Some((path, info))),

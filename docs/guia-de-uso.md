@@ -27,8 +27,19 @@ preguntas. Todo funciona sin conexión y tus datos se quedan en tu ordenador.
 2. La primera vez, haz **clic derecho sobre la aplicación → Abrir → Abrir**. macOS lo pide porque la
    aplicación no está firmada con una cuenta de desarrollador de Apple; solo hace falta esa primera vez.
 
+**Windows 11:** ejecuta el instalador `OpoTester_…_x64-setup.exe` (se instala solo para tu usuario, sin pedir
+permisos de administrador). Si SmartScreen avisa de que no conoce al editor, pulsa *Más información → Ejecutar
+de todas formas*; la aplicación no está firmada.
+
+**Android (móvil):** copia el `.apk` al teléfono, ábrelo y permite «instalar apps de esta fuente» cuando Android
+lo pida. Por dentro es la misma aplicación: abajo tienes la barra *Inicio · Nuevo · Repaso · Progreso · Más*
+(en *Más* están Banco, Importar y el cambio de examen). En un test, el botón **Mapa** abre la lista de
+preguntas, el botón *Atrás* de Android vuelve a la pantalla anterior y la pantalla no se apaga mientras
+contestas. Para importar, pulsa **Elegir archivos…** y selecciona uno o varios `.md` (o el PDF del examen).
+
 Tus datos (preguntas, tests hechos, repaso) están en un único archivo:
-`~/Library/Application Support/OpoTester/opotester.db`. Si quieres llevarte todo a otro ordenador, mira
+`~/Library/Application Support/OpoTester/opotester.db` (macOS), `%LOCALAPPDATA%\OpoTester\opotester.db`
+(Windows) o dentro de la propia app (Android; ahí la única vía de sacarlos es la copia completa). Si quieres llevarte todo a otro ordenador, mira
 [Copias de seguridad](#9-copias-de-seguridad).
 
 Arriba a la izquierda, el selector **Examen** elige para qué oposición estudias (por ejemplo, *Tecnólogos
@@ -128,8 +139,8 @@ alternativas):
 
 ### 3.2 Un examen oficial en PDF
 
-**Dónde:** menú **Importar**, pestaña **Examen oficial (PDF)**. Necesita tener instalado `pdftotext`
-(`brew install poppler`).
+**Dónde:** menú **Importar**, pestaña **Examen oficial (PDF)**. La lectura de PDF viene incluida en la
+aplicación; no hay que instalar nada.
 
 **Pasos**
 
@@ -361,6 +372,9 @@ orientativa.
   carpeta `backups` junto a tu base de datos, para poder deshacerlo. Si el archivo no es una copia válida de
   OpoTester, no cambia nada.
 
+Para pasar todo entre el ordenador y el móvil: **Guardar copia completa…** en uno (en Android eliges dónde, por
+ejemplo *Descargas* o una carpeta de tu nube), pasa el archivo al otro dispositivo y **Restaurar una copia…**.
+
 Para llevar solo las preguntas (sin tu historial), usa **Exportar banco (JSON)**. **Exportar resultados (CSV)**
 saca tu historial de tests a una hoja de cálculo.
 
@@ -375,7 +389,7 @@ empezar por el número de tema (`07_…`).
 pregunta sin cuatro alternativas, sin clave en el párrafo de respuestas o con dos alternativas marcadas ✅.
 
 **«No encuentro el PDF del cuestionario».** Indica el PDF del cuestionario directamente en lugar de la
-carpeta. Y comprueba que tienes `pdftotext` (`brew install poppler`).
+carpeta. Si el PDF es un escaneo (una imagen, sin texto que se pueda seleccionar), no se puede leer.
 
 **Un PDF en la nube no se lee.** Si el archivo está solo «en línea» (no descargado), ábrelo o márcalo como
 disponible sin conexión y vuelve a analizar.

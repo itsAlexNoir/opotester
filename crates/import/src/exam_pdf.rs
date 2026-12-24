@@ -1,4 +1,4 @@
-//! Official exam PDFs: the question booklet and the answer key, as plain text from `pdftotext`.
+//! Official exam PDFs: the question booklet and the answer key, as plain text with the page layout kept (from the embedded PDFium, see `pdf_text`).
 //!
 //! Two layouts are known (see PLAN §0.1): `6.  ¿…?` with `A)` options (2026) and `1   ¿…?` with
 //! `A.` options (2023). Both repeat a page header, put reserve questions after a marker, and
@@ -8,7 +8,6 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::sync::LazyLock;
 
 use opotester_core::{ExamInput, ExamItemInput, ExamProfile, QuestionDraft, TopicRef};
@@ -37,22 +36,23 @@ re!(REPLACEMENT, r"(?i)anulada\s+(\d+)\s*,?\s*se\s+sustituye\s+por\s+la\s+pregun
 
 #[derive(Debug, thiserror::Error)]
 pub enum PdfError {
-    #[error("no se puede ejecutar «pdftotext» (¿está instalado poppler? `brew install poppler`): {0}")]
-    NoTool(std::io::Error),
-    #[error("pdftotext no pudo leer {path}: {detail}")]
-    Failed { path: PathBuf, detail: String },
+    #[error("{path}: {source}")]
+    Text { path: PathBuf, source: crate::pdf_text::PdfTextError },
     #[error(transparent)]
     Read(#[from] crate::source::ReadError),
 }
 
+impl PdfError {
+    /// The PDF engine itself is missing (as opposed to a problem with one file).
+    pub fn is_engine_missing(&self) -> bool {
+        matches!(self, PdfError::Text { source: crate::pdf_text::PdfTextError::NoLibrary(_), .. })
+    }
+}
+
 /// Text of a PDF with its layout preserved. Reports an online-only (not downloaded) file clearly.
 pub fn extract_text(path: &Path) -> Result<String, PdfError> {
-    crate::source::read_bytes(path)?; // detects cloud placeholders before the tool fails obscurely
-    let out = Command::new("pdftotext").arg("-layout").arg(path).arg("-").output().map_err(PdfError::NoTool)?;
-    if !out.status.success() {
-        return Err(PdfError::Failed { path: path.to_path_buf(), detail: String::from_utf8_lossy(&out.stderr).trim().to_string() });
-    }
-    Ok(String::from_utf8_lossy(&out.stdout).into_owned())
+    crate::source::read_bytes(path)?; // detects cloud placeholders before the engine fails obscurely
+    crate::pdf_text::pdf_layout_text(path).map_err(|source| PdfError::Text { path: path.to_path_buf(), source })
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]

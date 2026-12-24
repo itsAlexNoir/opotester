@@ -28,12 +28,14 @@ impl PartialEq for Store {
     }
 }
 
-/// `~/Library/Application Support/OpoTester/opotester.db` on macOS (override with `OPOTESTER_DB`).
+/// Default database path for command-line use: `~/Library/Application Support/OpoTester/opotester.db`
+/// on macOS, `%LOCALAPPDATA%\OpoTester\opotester.db` on Windows (override with `OPOTESTER_DB`).
+/// The app has its own `platform::db_path`, which also knows about Android.
 pub fn default_db_path() -> PathBuf {
     if let Some(p) = std::env::var_os("OPOTESTER_DB") {
         return PathBuf::from(p);
     }
-    dirs::data_dir().unwrap_or_else(|| PathBuf::from(".")).join("OpoTester").join("opotester.db")
+    dirs::data_local_dir().unwrap_or_else(|| PathBuf::from(".")).join("OpoTester").join("opotester.db")
 }
 
 fn configure(conn: &Connection) -> rusqlite::Result<()> {
