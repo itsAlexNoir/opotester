@@ -11,7 +11,7 @@ const root = document.querySelector('.doc-wrap');
 if (root && !root.__opoAnchors) {
   root.__opoAnchors = true;
   root.addEventListener('click', (e) => {
-    const a = e.target.closest('a[href^="#"]');
+    const a = e.target.closest(`a[href^='#']`);
     if (!a) return;
     e.preventDefault();
     document.getElementById(decodeURIComponent(a.getAttribute('href').slice(1)))?.scrollIntoView({ block: 'start' });
