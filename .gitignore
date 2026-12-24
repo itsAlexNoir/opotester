@@ -1,0 +1,84 @@
+# ── Rust ─────────────────────────────────────────────
+# Build output (Cargo.lock IS committed: this is an application)
+target/
+**/target/
+**/*.rs.bk
+*.pdb
+# Packages: vendored or downloaded dependencies
+vendor/
+packages/
+node_modules/
+.pnpm-store/
+.cargo/registry/
+.cargo/git/
+# Dioxus bundles and web output
+dist/
+/public/
+*.dmg
+*.app
+*.msi
+
+# ── Environments ─────────────────────────────────────
+.env
+.env.*
+*.env
+!.env.example
+.envrc
+.direnv/
+.venv/
+venv/
+env/
+ENV/
+.conda/
+.tox/
+__pycache__/
+*.pyc
+.devcontainer/
+secrets/
+*.pem
+*.key
+
+# ── Project data (never commit) ──────────────────────
+/source_materials
+*.nextcloud
+.nextcloud-sync.db
+.sync_*.db
+._sync_*
+
+# Local databases
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+*.sqlite
+*.sqlite3
+
+# ── Test and tooling output ──────────────────────────
+*.snap.new
+*.pending-snap
+/dump
+/exports
+*.profraw
+*.log
+
+# ── OS and editors ───────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.iml
+
+# ── Claude Code local state ──────────────────────────
+.claude/settings.local.json
+
+# ── Local notes ──────────────────────────────────────
+PLAN.md

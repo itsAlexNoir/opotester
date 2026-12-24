@@ -1,0 +1,368 @@
+{
+  "id": "tse-d3",
+  "name": "TSE OPI · D3 Modelado y análisis de datos",
+  "source": "BOE-A-2025-27065",
+  "blocks": [
+    {
+      "number": 1,
+      "title": "Ciencia de Datos — Panorama y fundamentos",
+      "topics": [
+        {
+          "number": 1,
+          "title": "Panorama actual de la Ciencia de Datos y sus aplicaciones en la investigación."
+        },
+        {
+          "number": 2,
+          "title": "Algoritmos, métodos y sistemas en aplicaciones científicas."
+        },
+        {
+          "number": 3,
+          "title": "El Centro de Procesado de Datos en un instituto de investigación."
+        }
+      ],
+      "scope": "general"
+    },
+    {
+      "number": 2,
+      "title": "Infraestructura y computación",
+      "topics": [
+        {
+          "number": 4,
+          "title": "Computación de altas prestaciones."
+        },
+        {
+          "number": 5,
+          "title": "Sistemas de Autorización, Autenticación y Accounting (AAA)."
+        },
+        {
+          "number": 6,
+          "title": "Conceptos básicos de ciberseguridad."
+        },
+        {
+          "number": 7,
+          "title": "Virtualización. Computación científica en la nube."
+        }
+      ],
+      "scope": "general"
+    },
+    {
+      "number": 3,
+      "title": "Metodologías y desarrollo de software",
+      "topics": [
+        {
+          "number": 8,
+          "title": "Programación estructurada y programación orientada a objeto."
+        },
+        {
+          "number": 9,
+          "title": "Desarrollo de software abierto. Metodología ágil."
+        },
+        {
+          "number": 10,
+          "title": "Arquitectura de las aplicaciones científicas. Ciclo de vida de los datos."
+        },
+        {
+          "number": 11,
+          "title": "Bases de datos en aplicaciones científicas y repositorios digitales."
+        }
+      ],
+      "scope": "general"
+    },
+    {
+      "number": 4,
+      "title": "Datos, IA y sistemas de información",
+      "topics": [
+        {
+          "number": 12,
+          "title": "Empleo de redes neuronales básicas en la Ciencia de datos."
+        },
+        {
+          "number": 13,
+          "title": "Sistemas de información geográfica."
+        },
+        {
+          "number": 14,
+          "title": "Problemas de Big Data. Aprendizaje automático. Hardware especializado."
+        },
+        {
+          "number": 15,
+          "title": "Sistemas de tiempo real. Integración de instrumentación y robótica."
+        }
+      ],
+      "scope": "general"
+    },
+    {
+      "number": 5,
+      "title": "Simulación, futuro y ética",
+      "topics": [
+        {
+          "number": 16,
+          "title": "Fundamentos de las técnicas de simulación."
+        },
+        {
+          "number": 17,
+          "title": "Entornos virtuales y teletrabajo. Formación continua."
+        },
+        {
+          "number": 18,
+          "title": "Perspectivas en computación científica, computación cuántica."
+        },
+        {
+          "number": 19,
+          "title": "Retos futuros en Ciencia de Datos desde las infraestructuras científicas."
+        },
+        {
+          "number": 20,
+          "title": "Aspectos éticos en Ciencia de Datos en la investigación."
+        }
+      ],
+      "scope": "general"
+    },
+    {
+      "number": 6,
+      "title": "Marco legal y de gestión de la I+D+i",
+      "topics": [
+        {
+          "number": 21,
+          "title": "La Ley 14/2011, de la Ciencia, la Tecnología y la Innovación, y su modificación por la Ley 17/2022."
+        },
+        {
+          "number": 22,
+          "title": "La Política y Estrategia Europea de Investigación, Desarrollo Tecnológico e Innovación. El Espacio Europeo de Investigación (ERA) y su Gobernanza."
+        },
+        {
+          "number": 23,
+          "title": "Programa Marco de la Unión Europea en el ámbito de la Ciencia e Innovación: antecedentes, concepto, principios, objetivos y gestión de ayudas."
+        },
+        {
+          "number": 24,
+          "title": "La transferencia de conocimiento: concepto e instrumentos. Contratación. Patentes y otras formas de protección intelectual e industrial."
+        }
+      ],
+      "scope": "general"
+    },
+    {
+      "number": 7,
+      "title": "Modelado y fundamentos estadísticos",
+      "topics": [
+        {
+          "number": 25,
+          "title": "Modelado de problemas científicos."
+        },
+        {
+          "number": 26,
+          "title": "Incertidumbre estadística y sistemática en el análisis de datos."
+        },
+        {
+          "number": 27,
+          "title": "Variables aleatorias y funciones de distribución."
+        },
+        {
+          "number": 28,
+          "title": "Estadística descriptiva aplicada al análisis de datos."
+        },
+        {
+          "number": 29,
+          "title": "Estimación de parámetros."
+        },
+        {
+          "number": 30,
+          "title": "Test estadísticos. Niveles de confianza."
+        },
+        {
+          "number": 31,
+          "title": "Técnicas de análisis multivariante y reducción de dimensiones de los datos."
+        }
+      ],
+      "scope": "specific"
+    },
+    {
+      "number": 8,
+      "title": "Métodos numéricos",
+      "topics": [
+        {
+          "number": 32,
+          "title": "Métodos numéricos de integración."
+        },
+        {
+          "number": 33,
+          "title": "Soluciones numéricas a ecuaciones diferenciales."
+        }
+      ],
+      "scope": "specific"
+    },
+    {
+      "number": 9,
+      "title": "Machine learning y deep learning",
+      "topics": [
+        {
+          "number": 34,
+          "title": "Métodos de aprendizaje automático."
+        },
+        {
+          "number": 35,
+          "title": "Aprendizaje profundo."
+        }
+      ],
+      "scope": "specific"
+    },
+    {
+      "number": 10,
+      "title": "Algoritmos y aritmética computacional",
+      "topics": [
+        {
+          "number": 36,
+          "title": "Algoritmos combinatorios."
+        },
+        {
+          "number": 37,
+          "title": "Aplicación de grafos."
+        },
+        {
+          "number": 38,
+          "title": "Transformada rápida de Fourier y otros algoritmos."
+        },
+        {
+          "number": 39,
+          "title": "Aritmética computacional."
+        },
+        {
+          "number": 40,
+          "title": "Método de Monte Carlo."
+        }
+      ],
+      "scope": "specific"
+    },
+    {
+      "number": 11,
+      "title": "Modelado de sistemas complejos",
+      "topics": [
+        {
+          "number": 41,
+          "title": "Modelado basado en agentes."
+        },
+        {
+          "number": 42,
+          "title": "Problemas de n cuerpos."
+        },
+        {
+          "number": 43,
+          "title": "Diseño asistido por computador."
+        }
+      ],
+      "scope": "specific"
+    },
+    {
+      "number": 12,
+      "title": "Análisis de series y datos espaciales",
+      "topics": [
+        {
+          "number": 44,
+          "title": "Análisis de series temporales."
+        },
+        {
+          "number": 45,
+          "title": "Análisis de datos espaciales."
+        },
+        {
+          "number": 46,
+          "title": "Análisis de imágenes astronómicas."
+        },
+        {
+          "number": 47,
+          "title": "Análisis de datos genómicos."
+        }
+      ],
+      "scope": "specific"
+    },
+    {
+      "number": 13,
+      "title": "Workflows y minería de datos",
+      "topics": [
+        {
+          "number": 48,
+          "title": "Workflows científicos."
+        },
+        {
+          "number": 49,
+          "title": "Minería de datos de texto."
+        },
+        {
+          "number": 50,
+          "title": "Semántica y datos conectados."
+        }
+      ],
+      "scope": "specific"
+    },
+    {
+      "number": 14,
+      "title": "Datos, metadatos y repositorios",
+      "topics": [
+        {
+          "number": 51,
+          "title": "Datos y metadatos, estándares y herramientas."
+        },
+        {
+          "number": 52,
+          "title": "Acceso a datos a través de servicios web."
+        },
+        {
+          "number": 53,
+          "title": "Preservación de datos e identificadores."
+        },
+        {
+          "number": 54,
+          "title": "Ingestión de datos."
+        },
+        {
+          "number": 55,
+          "title": "Repositorios digitales."
+        }
+      ],
+      "scope": "specific"
+    },
+    {
+      "number": 15,
+      "title": "Aplicaciones por dominio",
+      "topics": [
+        {
+          "number": 56,
+          "title": "Modelado y análisis de datos en biomedicina."
+        },
+        {
+          "number": 57,
+          "title": "Modelado y análisis de datos en demografía."
+        },
+        {
+          "number": 58,
+          "title": "Modelado y análisis de datos en economía."
+        },
+        {
+          "number": 59,
+          "title": "Modelado y análisis de datos en meteorología y clima."
+        },
+        {
+          "number": 60,
+          "title": "Modelado y análisis de datos en ciencias medioambientales y agrarias."
+        },
+        {
+          "number": 61,
+          "title": "Modelado y análisis de datos en física y astronomía."
+        },
+        {
+          "number": 62,
+          "title": "Modelado y análisis de datos en química."
+        },
+        {
+          "number": 63,
+          "title": "Modelado y análisis de datos en ciencia de materiales."
+        },
+        {
+          "number": 64,
+          "title": "Modelado y análisis de datos en aplicaciones en energía."
+        }
+      ],
+      "scope": "specific"
+    }
+  ]
+}

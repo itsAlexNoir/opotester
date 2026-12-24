@@ -1,0 +1,14 @@
+{
+  "id": "tecnologos-opi-d3-2023",
+  "name": "Tecnólogos OPI · D3 (convocatoria 2023, examen 13/09/2023)",
+  "syllabus": "tec-d3",
+  "options_per_question": 4,
+  "scoring": { "max_score": 20, "penalty_per_wrong": "1/4", "pass_min": 10 },
+  "sections": [
+    { "id": "all", "name": "Test completo", "questions": 70, "reserve": 5 }
+  ],
+  "time_limit_min": 75,
+  "source": "BOE-A-2023-4962",
+  "verify": ["pass_min"],
+  "notes": "70 preguntas + 5 de reserva, error = -25 %, 75 minutos (cuestionario oficial). La escala 0–20 se comprobó con la tabla de notas publicada por el tribunal (47 aciertos, 23 errores → 11,79). El mínimo para aprobar no consta: se asume 10, como en 2026."
+}

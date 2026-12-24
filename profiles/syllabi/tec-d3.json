@@ -1,0 +1,313 @@
+{
+  "id": "tec-d3",
+  "name": "Tecnólogos OPI · D3 Modelado y análisis de datos",
+  "source": "BOE-A-2025-27066",
+  "blocks": [
+    {
+      "number": 1,
+      "title": "Fundamentos y programación científica",
+      "topics": [
+        {
+          "number": 1,
+          "title": "Panorama actual de la Ciencia de Datos y sus aplicaciones en la investigación."
+        },
+        {
+          "number": 2,
+          "title": "Modelado de problemas científicos."
+        },
+        {
+          "number": 3,
+          "title": "Programación estructurada y programación orientada a objetos."
+        },
+        {
+          "number": 4,
+          "title": "Programación en Python para ciencia de datos."
+        },
+        {
+          "number": 5,
+          "title": "Desarrollo de software abierto y metodologías ágiles."
+        },
+        {
+          "number": 6,
+          "title": "Programación en entornos HPC (high performance computing, paralelización)."
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "title": "Probabilidad, estadística e incertidumbre",
+      "topics": [
+        {
+          "number": 7,
+          "title": "Incertidumbre y errores en el análisis de datos: diferencias entre incertidumbre estadística y sistemática, tipos de errores y propagación."
+        },
+        {
+          "number": 8,
+          "title": "Definición y propiedades de variables aleatorias."
+        },
+        {
+          "number": 9,
+          "title": "Funciones de densidad y de distribución de probabilidad."
+        },
+        {
+          "number": 10,
+          "title": "Medidas descriptivas: media, mediana, varianza, percentiles."
+        },
+        {
+          "number": 11,
+          "title": "Estimación puntual y por intervalos de confianza."
+        },
+        {
+          "number": 12,
+          "title": "Pruebas de hipótesis: t-student, chi-cuadrado, ANOVA."
+        }
+      ]
+    },
+    {
+      "number": 3,
+      "title": "Métodos numéricos y simulación",
+      "topics": [
+        {
+          "number": 13,
+          "title": "Integración numérica: métodos básicos (rectángulo, trapecio, Simpson) y avanzados (cuadraturas de Gauss, métodos adaptativos)."
+        },
+        {
+          "number": 14,
+          "title": "Resolución numérica de ecuaciones diferenciales ordinarias (ODE)."
+        },
+        {
+          "number": 15,
+          "title": "Métodos de Euler, Runge-Kutta y sistemas rígidos."
+        },
+        {
+          "number": 16,
+          "title": "Ecuaciones en derivadas parciales (PDE) y esquemas de discretización."
+        },
+        {
+          "number": 17,
+          "title": "Aplicaciones numéricas en simulaciones físicas y químicas."
+        }
+      ]
+    },
+    {
+      "number": 4,
+      "title": "Aprendizaje automático y profundo",
+      "topics": [
+        {
+          "number": 18,
+          "title": "Fundamentos del aprendizaje supervisado y no supervisado."
+        },
+        {
+          "number": 19,
+          "title": "Regresiones lineales y logísticas para predicción."
+        },
+        {
+          "number": 20,
+          "title": "Algoritmos de clasificación: KNN, SVM, árboles de decisión."
+        },
+        {
+          "number": 21,
+          "title": "Redes neuronales artificiales: arquitectura, retropropagación y redes convolucionales (CNN)."
+        },
+        {
+          "number": 22,
+          "title": "Aprendizaje profundo con frameworks como TensorFlow y PyTorch."
+        }
+      ]
+    },
+    {
+      "number": 5,
+      "title": "Algoritmia y computación matemática",
+      "topics": [
+        {
+          "number": 23,
+          "title": "Estructuras y recorridos en grafos: BFS, DFS, caminos mínimos."
+        },
+        {
+          "number": 24,
+          "title": "Algoritmos de grafos aplicados a redes y bioinformática."
+        },
+        {
+          "number": 25,
+          "title": "Resolución de problemas combinatorios: backtracking y programación dinámica."
+        },
+        {
+          "number": 26,
+          "title": "Aritmética de precisión y cómputo de grandes enteros."
+        },
+        {
+          "number": 27,
+          "title": "Transformada rápida de Fourier y análisis de señales."
+        },
+        {
+          "number": 28,
+          "title": "Simulaciones estocásticas con el método de Monte Carlo."
+        }
+      ]
+    },
+    {
+      "number": 6,
+      "title": "Sistemas multiagente y modelado basado en agentes",
+      "topics": [
+        {
+          "number": 29,
+          "title": "Sistemas multiagente: fundamentos, arquitecturas y tipos de agentes (reactivos, deliberativos e híbridos)."
+        },
+        {
+          "number": 30,
+          "title": "Protocolos de comunicación y negociación entre agentes."
+        },
+        {
+          "number": 31,
+          "title": "Aplicaciones en simulación social, robótica y logística."
+        },
+        {
+          "number": 32,
+          "title": "Plataformas de desarrollo de agentes: JADE, MASON."
+        },
+        {
+          "number": 33,
+          "title": "Modelado basado en agentes para sistemas complejos."
+        }
+      ]
+    },
+    {
+      "number": 7,
+      "title": "Análisis de datos complejos",
+      "topics": [
+        {
+          "number": 34,
+          "title": "Modelado y predicción con series temporales: ARIMA, SARIMA."
+        },
+        {
+          "number": 35,
+          "title": "Tratamiento de datos espaciales con GIS y análisis de patrones."
+        },
+        {
+          "number": 36,
+          "title": "Procesamiento de imágenes: filtros, detección de bordes, segmentación."
+        },
+        {
+          "number": 37,
+          "title": "Análisis de texto: tokenización, extracción de tópicos, NLP."
+        },
+        {
+          "number": 38,
+          "title": "Clasificación de documentos y sentimiento con aprendizaje automático."
+        },
+        {
+          "number": 39,
+          "title": "Fusión de datos heterogéneos y multidimensionales."
+        }
+      ]
+    },
+    {
+      "number": 8,
+      "title": "Web semántica e interoperabilidad",
+      "topics": [
+        {
+          "number": 40,
+          "title": "Fundamentos de la Web Semántica y datos enlazados (Linked Data)."
+        },
+        {
+          "number": 41,
+          "title": "Ontologías y esquemas RDF para modelado de conocimiento."
+        },
+        {
+          "number": 42,
+          "title": "Vocabularios, estándares abiertos y metadatos estructurados en repositorios científicos."
+        },
+        {
+          "number": 43,
+          "title": "Herramientas para datos conectados: SPARQL, Protégé."
+        },
+        {
+          "number": 44,
+          "title": "Interoperabilidad semántica en contextos científicos."
+        }
+      ]
+    },
+    {
+      "number": 9,
+      "title": "Ciencia abierta y datos abiertos",
+      "topics": [
+        {
+          "number": 45,
+          "title": "Principios del acceso abierto (Open Access, Open Data)."
+        },
+        {
+          "number": 46,
+          "title": "Licencias de datos: CC BY, CC0 y uso legal de datasets."
+        },
+        {
+          "number": 47,
+          "title": "Protocolos de acceso a datos abiertos: OAI-PMH, REST."
+        },
+        {
+          "number": 48,
+          "title": "Plataformas y portales de datos abiertos científicos."
+        },
+        {
+          "number": 49,
+          "title": "Servicios web para visualización e interacción con datos."
+        },
+        {
+          "number": 50,
+          "title": "Integración de APIs abiertas en aplicaciones científicas."
+        }
+      ]
+    },
+    {
+      "number": 10,
+      "title": "Gestión y preservación de datos",
+      "topics": [
+        {
+          "number": 51,
+          "title": "Procesos de ingestión y normalización de datos crudos."
+        },
+        {
+          "number": 52,
+          "title": "Formatos abiertos y estructurados para preservación a largo plazo."
+        },
+        {
+          "number": 53,
+          "title": "Repositorios digitales: institucionales y temáticos, estrategias de versionado y documentación de datasets."
+        },
+        {
+          "number": 54,
+          "title": "Planes de gestión de datos (DMP) en proyectos de investigación."
+        },
+        {
+          "number": 55,
+          "title": "Certificación y estándares para preservación digital (OAIS, ISO 16363)."
+        }
+      ]
+    },
+    {
+      "number": 11,
+      "title": "Aplicaciones por dominio científico",
+      "topics": [
+        {
+          "number": 56,
+          "title": "Aplicaciones en bioinformática: análisis genómico y proteómico."
+        },
+        {
+          "number": 57,
+          "title": "Modelado climático y simulación ambiental."
+        },
+        {
+          "number": 58,
+          "title": "Predicción de fallos y mantenimiento predictivo en ingeniería."
+        },
+        {
+          "number": 59,
+          "title": "Modelado estadístico de datos económicos y sociales."
+        },
+        {
+          "number": 60,
+          "title": "Análisis de datos en astrofísica y ciencias espaciales."
+        }
+      ]
+    }
+  ]
+}

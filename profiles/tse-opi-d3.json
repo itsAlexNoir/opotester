@@ -1,0 +1,17 @@
+{
+  "id": "tse-opi-d3",
+  "name": "TSE OPI · D3 (convocatoria 2025)",
+  "syllabus": "tse-d3",
+  "options_per_question": 4,
+  "scoring": { "max_score": 50, "penalty_per_wrong": "1/3", "pass_min": 25 },
+  "sections": [
+    { "id": "general", "name": "Bloque general del área", "questions": 30,
+      "topics": { "from": 1, "to": 24 }, "min_score": 7 },
+    { "id": "especifico", "name": "Bloque específico D3", "questions": 60,
+      "topics": { "from": 25, "to": 64 } }
+  ],
+  "time_limit_min": null,
+  "source": "BOE-A-2025-27065",
+  "verify": ["penalty_per_wrong", "time_limit_min", "min_score"],
+  "notes": "90 preguntas (30 generales + 60 específicas), 0-50, mínimo 25 con al menos 7 en el bloque general. La penalización por error y la duración no constan en el material revisado: se asume -1/3 como en Tecnólogos y sin cronómetro por defecto."
+}

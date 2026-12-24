@@ -1,0 +1,14 @@
+[application]
+name = "OpoTester"
+
+[bundle]
+identifier = "es.opotester.app"
+publisher = "OpoTester"
+short_description = "Simulacros y repaso para oposiciones tipo test"
+long_description = "Tests tipo test para oposiciones: simulacros oficiales con su puntuación, repaso espaciado, progreso y banco de preguntas. Todo local."
+category = "Education"
+icon = ["icons/32x32.png", "icons/128x128.png", "icons/icon.icns"]
+copyright = "OpoTester"
+
+[bundle.macos]
+minimum_system_version = "11.0"

@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="300" viewBox="0 0 1200 300" role="img" aria-label="OpoTester">
+  <svg x="20" y="20" width="260" height="260" viewBox="0 0 1024 1024">
+    <defs>
+      <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b7bff"/><stop offset="1" stop-color="#2a45b8"/></linearGradient>
+    </defs>
+    <rect x="64" y="64" width="896" height="896" rx="208" fill="url(#bg)"/>
+    <rect x="232" y="200" width="560" height="624" rx="72" fill="#fff"/>
+    <g fill="none" stroke="#c4ccea" stroke-width="30" stroke-linecap="round"><circle cx="352" cy="352" r="50"/><circle cx="352" cy="672" r="50"/></g>
+    <g fill="#dfe4f5"><rect x="450" y="332" width="250" height="40" rx="20"/><rect x="450" y="652" width="250" height="40" rx="20"/></g>
+    <circle cx="352" cy="512" r="64" fill="#3454d1"/>
+    <path d="M322 514 L343 536 L386 484" fill="none" stroke="#fff" stroke-width="26" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="450" y="492" width="250" height="40" rx="20" fill="#3454d1"/>
+  </svg>
+  <text x="320" y="190" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="150" font-weight="800" letter-spacing="-4" fill="#e8eaee">Opo<tspan fill="#8ea3ff">Tester</tspan></text>
+  <text x="324" y="252" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="500" letter-spacing="1" fill="#e8eaee" opacity=".6">Simulacros tipo test para oposiciones</text>
+</svg>

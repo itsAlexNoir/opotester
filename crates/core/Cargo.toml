@@ -1,0 +1,16 @@
+[package]
+name = "opotester-core"
+description = "Exam-agnostic domain logic: profiles, syllabi, scoring. No I/O, no UI."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+blake3 = "1"
+
+[dev-dependencies]
+proptest = "1"

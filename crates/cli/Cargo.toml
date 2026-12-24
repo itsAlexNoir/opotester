@@ -1,0 +1,17 @@
+[package]
+name = "opotester-cli"
+description = "Command-line companion: validate and import question files, import syllabi, show coverage."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "opotester-cli"
+path = "src/main.rs"
+
+[dependencies]
+opotester-core.workspace = true
+opotester-import.workspace = true
+opotester-store.workspace = true
+clap = { version = "4", features = ["derive"] }

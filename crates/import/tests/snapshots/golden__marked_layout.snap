@@ -1,0 +1,61 @@
+---
+source: crates/import/tests/golden.rs
+expression: "snapshot(\"45_formato_b_preguntas.md\")"
+---
+{
+  "file": "45_formato_b_preguntas.md",
+  "topic": 45,
+  "title": "Ejemplo con respuesta marcada",
+  "format": "Marked",
+  "drafts": [
+    {
+      "number": 1,
+      "stem": "Las tres vías clásicas del acceso abierto son:",
+      "options": [
+        "Dorada, verde e híbrida.",
+        "Abierta, semiabierta y cerrada.",
+        "Institucional, temática y personal.",
+        "oro, plata y bronce según el factor de impacto."
+      ],
+      "correct": 0,
+      "explanation": "Dorada (revista OA), verde (autoarchivo) e híbrida. (c) clasifica repositorios.",
+      "reference": null,
+      "source": "own:45_formato_b_preguntas",
+      "topics": [
+        {
+          "syllabus": "tec-d3",
+          "number": 45
+        }
+      ]
+    },
+    {
+      "number": 2,
+      "stem": "¿Qué licencia exige compartir igual?",
+      "options": [
+        "CC0",
+        "CC BY",
+        "CC BY-SA",
+        "CC BY-ND"
+      ],
+      "correct": 2,
+      "explanation": "La cláusula ShareAlike.",
+      "reference": null,
+      "source": "own:45_formato_b_preguntas",
+      "topics": [
+        {
+          "syllabus": "tec-d3",
+          "number": 45
+        }
+      ]
+    }
+  ],
+  "problems": [
+    {
+      "file": "45_formato_b_preguntas.md",
+      "line": 3,
+      "question": 1,
+      "severity": "warning",
+      "message": "falta un espacio tras «d)» en la línea 8"
+    }
+  ]
+}
