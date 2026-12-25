@@ -19,11 +19,9 @@ fn the_whole_own_bank_imports_cleanly() {
     assert!(preview.unreadable.is_empty(), "{:?}", preview.unreadable);
     assert_eq!(preview.files.len(), 60);
     assert_eq!(preview.error_count(), 0, "{problems:#?}");
-    assert_eq!(preview.question_count(), 944, "{problems:#?}");
-
-    // The only cosmetic slip in the bank: tema 45, question 5 (`d)oro, …` without a space).
-    assert_eq!(problems.len(), 1, "{problems:#?}");
-    assert!(problems[0].starts_with("45_") && problems[0].contains("(pregunta 5)") && problems[0].contains("falta un espacio"), "{}", problems[0]);
+    // Update when questions are added to the bank.
+    assert_eq!(preview.question_count(), 999, "{problems:#?}");
+    assert!(problems.is_empty(), "{problems:#?}");
 
     // One file per topic 1..=60, in order, with the format split found by the survey.
     let topics: Vec<u32> = preview.files.iter().map(|f| f.topic.unwrap()).collect();

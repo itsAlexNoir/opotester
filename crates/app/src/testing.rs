@@ -197,8 +197,9 @@ mod screens {
         let html = render_at(&store, &format!("/test/{id}")).await;
         assert_eq!(html.matches("class=\"q-card").count(), 100);
         let builder = render_at(&store, "/nuevo").await;
-        assert!(builder.contains("944 preguntas en el banco"), "{}", &builder[builder.find("page-head").unwrap_or(0)..][..200]);
-        assert!(builder.contains("944 preguntas disponibles"));
+        let n = preview.question_count();
+        assert!(builder.contains(&format!("{n} preguntas en el banco")), "{}", &builder[builder.find("page-head").unwrap_or(0)..][..200]);
+        assert!(builder.contains(&format!("{n} preguntas disponibles")));
     }
 
     /// A 4 + 2 official exam in which question 2 is annulled; returns the exam id.
@@ -365,7 +366,7 @@ mod screens {
         let drafts: Vec<_> = preview.drafts().cloned().collect();
         let t = Instant::now();
         store.call_blocking(move |c| opotester_store::questions::upsert_questions(c, &drafts)).unwrap();
-        println!("import 944 questions:      {:>7.1} ms", t.elapsed().as_secs_f64() * 1e3);
+        println!("import {} questions:      {:>7.1} ms", preview.question_count(), t.elapsed().as_secs_f64() * 1e3);
 
         let p = profile();
         let t = Instant::now();
