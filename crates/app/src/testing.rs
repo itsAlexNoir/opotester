@@ -245,6 +245,16 @@ mod screens {
         assert!(builder.contains("Exámenes oficiales") && builder.contains("Examen oficial 2099"), "{}", &builder[builder.find("page-head").unwrap_or(0)..][..300]);
         assert!(builder.contains("4 preguntas + 2 de reserva") && builder.contains("30 min") && builder.contains("1 anulada"));
         assert!(builder.contains("Hacer este examen"));
+        assert!(builder.contains("Preguntas oficiales") && builder.contains("Origen de las preguntas"), "official-only preset and origin picker");
+        assert!(!builder.contains("Solo exámenes oficiales\" selected") && !builder.contains("(5 preguntas)"), "whole bank by default");
+
+        // A test drawn only from that exam: 5 valid questions (the annulled one is out).
+        let cands = store.call_blocking(|c| review::candidates(c, "tec-d3", 0)).unwrap();
+        let cfg = TestConfig::from_official_exams("Oficiales", 50, vec![exam.clone()]);
+        assert_eq!(opotester_core::available(&cfg, &cands), 5);
+        let special = start(&store, cfg);
+        let taken = store.call_blocking(move |c| sessions::load_session(c, special)).unwrap().unwrap();
+        assert_eq!(taken.items.len(), 5);
 
         // Play it: everything right, annulled one answered too.
         let id = store.call_blocking(move |c| opotester_store::exams::start_official(c, &exam, crate::clock::now_ms())).unwrap();

@@ -114,6 +114,7 @@ OPOTESTER_KEYSTORE=~/keys/opotester.jks tools/sign_android.sh   # sideloadable, 
 | `import-syllabus <docx>` | Load a syllabus from a Word document |
 | `validate-exam <dir>` / `import-exam <dir> --profile … --year …` | Check / import an official exam from PDF |
 | `exams` | List imported official exams |
+| `test [--official] [--exam ID]… [--topic N]… [--count N] [--start]` | Draw a test (optionally only from official exams) as Markdown with its key; `--start` also saves it to take in the app |
 | `stats` | Questions per topic |
 | `export bank-json\|bank-csv\|results-csv` / `import-json <file>` | Export and re-import the bank |
 | `backup <file>` / `restore <file>` | Whole-database copy |

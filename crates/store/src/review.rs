@@ -70,6 +70,13 @@ pub fn candidates(conn: &Connection, syllabus_id: &str, now_ms: i64) -> Result<V
             / ts.len() as f64;
         1.0 - acc
     };
+    let mut in_exams: HashMap<i64, Vec<String>> = HashMap::new();
+    let mut stmt = conn.prepare("SELECT DISTINCT question_id, exam_id FROM exam_item WHERE annulled = 0 ORDER BY exam_id")?;
+    for row in stmt.query_map([], |r| Ok((r.get::<_, i64>(0)?, r.get::<_, String>(1)?)))? {
+        let (q, e) = row?;
+        in_exams.entry(q).or_default().push(e);
+    }
+    drop(stmt);
     let mut stmt = conn.prepare(
         "SELECT q.id,
                 (SELECT count(*) FROM option o WHERE o.question_id = q.id),
@@ -88,7 +95,7 @@ pub fn candidates(conn: &Connection, syllabus_id: &str, now_ms: i64) -> Result<V
     for row in rows {
         let (id, n_options, seen, failed, due, flagged) = row?;
         let ts = topics.get(&id).cloned().unwrap_or_default();
-        out.push(Candidate { id, weakness: weakness_of(&ts), topics: ts, n_options, seen, failed, flagged, due });
+        out.push(Candidate { id, weakness: weakness_of(&ts), topics: ts, n_options, seen, failed, flagged, due, exams: in_exams.remove(&id).unwrap_or_default() });
     }
     Ok(out)
 }

@@ -223,6 +223,26 @@ mod tests {
     }
 
     #[test]
+    fn candidates_know_which_exams_they_came_from() {
+        let store = Store::open_in_memory().unwrap();
+        // The user's own question 2 survives the annulment, but does not count as official.
+        let mut own = item(2, 3, false, false).draft;
+        own.source = "own:x".into();
+        store.call_blocking(move |c| crate::questions::upsert_questions(c, &[own])).unwrap();
+        let mut extra = item(99, 0, false, false).draft;
+        extra.stem = "Pregunta propia".into();
+        extra.source = "own:x".into();
+        store.call_blocking(move |c| crate::questions::upsert_questions(c, &[extra])).unwrap();
+        store.call_blocking(|c| import_exam(c, &input())).unwrap();
+        let cands = store.call_blocking(|c| crate::review::candidates(c, "tec-d3", 0)).unwrap();
+        let official: Vec<_> = cands.iter().filter(|c| c.exams == ["t"]).collect();
+        assert_eq!(official.len(), 5, "1, 3, 4 and both reserves");
+        assert_eq!(cands.iter().filter(|c| c.exams.is_empty()).count(), 2, "own 99 and the annulled 2");
+        let cfg = TestConfig::from_official_exams("x", 50, vec![]);
+        assert_eq!(opotester_core::available(&cfg, &cands), 5);
+    }
+
+    #[test]
     fn unknown_exam_is_a_clear_error() {
         let store = Store::open_in_memory().unwrap();
         let err = store.call_blocking(|c| start_official(c, "nope", 0)).unwrap_err();

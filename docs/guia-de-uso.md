@@ -174,7 +174,8 @@ aplicación; no hay que instalar nada.
    El tema viene propuesto por parecido con tus otras preguntas ya clasificadas; si dudas, mira las
    alternativas que se sugieren en gris. Una pregunta sin clave en la plantilla se marca en rojo y no se
    puede importar hasta que elijas su respuesta.
-5. Pulsa **Importar el examen**. Después aparece en **Nuevo test → Exámenes oficiales**.
+5. Pulsa **Importar el examen**. Después aparece en **Nuevo test → Exámenes oficiales**, y sus preguntas se
+   pueden usar en tests a medida (ver [Tests con preguntas oficiales](#tests-con-preguntas-oficiales)).
 
 Las preguntas anuladas se guardan, pero **nunca salen en tests de práctica** y no puntúan en el examen. Los
 PDF pierden las fórmulas, así que los enunciados oficiales se importan como texto plano.
@@ -193,7 +194,13 @@ opotester-cli validate  ruta/a/carpeta          # comprobar sin escribir nada
 opotester-cli import    ruta/a/carpeta          # importar
 opotester-cli import-exam carpeta-examen --profile tecnologos-opi-d3 --year 2026
 opotester-cli stats                             # preguntas por tema
+opotester-cli test --official --count 40        # test solo con preguntas oficiales, en Markdown
+opotester-cli test --exam tecnologos-opi-d3-2023 --topic 12 --start   # y guardarlo para hacerlo en la app
 ```
+
+`test` escribe las preguntas con la plantilla al final (`--out archivo.md` para guardarlo). Con `--start` queda
+además como test sin terminar, listo para hacerlo en la aplicación. `opotester-cli exams` da los identificadores
+de los exámenes.
 <!-- /app -->
 
 ---
@@ -222,6 +229,7 @@ Debajo eliges un **tipo de test**:
 | **Por bloque o tema** | Solo lo que elijas del temario (despliega los bloques y marca los temas). |
 | **Solo falladas** | Las preguntas cuya última respuesta fue un error. |
 | **Pendientes de repaso** | Las que toca ver otra vez según tu calendario de repaso. |
+| **Preguntas oficiales** | Solo preguntas reales de exámenes anteriores, mezcladas. Aparece si has importado algún examen. |
 | **Personalizado** | Tú decides cada ajuste. |
 
 Después puedes cambiar los **ajustes**:
@@ -234,11 +242,44 @@ Después puedes cambiar los **ajustes**:
 - **Qué preguntas.** Todas, nunca vistas, falladas, marcadas como dudosas o pendientes de repaso.
 - **Reparto.** *Uniforme* o *Más de lo que peor llevo*, que reparte más preguntas de los temas que peor
   contestas.
+- **Origen de las preguntas** (si has importado exámenes). *Todo el banco* o *Solo exámenes oficiales*; con
+  esta última marca los exámenes que quieras (ninguno marcado = todos). Se combina con los demás ajustes: por
+  ejemplo, las falladas de los temas 10 a 15 que salieron en el examen de 2023. Las preguntas anuladas por el
+  tribunal nunca entran.
 - Casillas para **mezclar el orden** de las preguntas y de las alternativas.
 
 Abajo verás cuántas preguntas hay disponibles con esos criterios. Si hay menos de las pedidas, te lo avisa:
 en un simulacro oficial con pocas preguntas, la nota se expresa sobre la escala completa como si el examen
 entero fuese igual de bien. Pulsa **Empezar test**.
+
+### Tests con preguntas oficiales
+
+Con al menos un examen oficial importado, hay tres maneras de practicar con sus preguntas:
+
+1. **El examen tal cual.** En **Exámenes oficiales**, **Hacer este examen**: el cuestionario completo, en su
+   orden, con su tiempo, su plantilla y sus reservas.
+2. **Preguntas oficiales.** El tipo de test del mismo nombre: 30 preguntas reales de todos tus exámenes,
+   mezcladas y con corrección al momento. Cambia el número, el modo o el reloj en los ajustes.
+3. **Cualquier test, solo con preguntas oficiales.** En cualquier tipo de test, en **Origen de las
+   preguntas**, elige *Solo exámenes oficiales* y marca los exámenes que quieras (ninguno marcado = todos).
+
+El origen se combina con el resto de ajustes. Algunos ejemplos:
+
+| Quiero… | Cómo |
+| :-- | :-- |
+| Repasar las oficiales que fallé | **Solo falladas** + *Solo exámenes oficiales* |
+| Ver las de un tema concreto que salieron en 2023 | **Por bloque o tema**, marca el tema + *Solo exámenes oficiales*, marca 2023 |
+| Un simulacro con preguntas reales de varios años | **Simulacro oficial** + *Solo exámenes oficiales* |
+| Practicar las del examen de 2026 sin seguir su orden | **Preguntas oficiales**, marca 2026, número = el del examen |
+
+Junto a cada examen verás cuántas de sus preguntas se pueden usar. Las **anuladas** por el tribunal nunca
+entran; las de **reserva** sí, porque tienen respuesta válida. Si una pregunta salió en varios exámenes, cuenta
+para todos ellos, pero solo aparece una vez en el test.
+
+<!-- app:desktop -->
+Desde la terminal, `opotester-cli test` hace lo mismo y escribe el test en Markdown con la plantilla al final,
+para imprimirlo o hacerlo en papel (ver [Desde la terminal](#34-desde-la-terminal-opcional)).
+<!-- /app -->
 
 ---
 
@@ -416,6 +457,11 @@ carpeta. Si el PDF es un escaneo (una imagen, sin texto que se pueda seleccionar
 
 **Un PDF en la nube no se lee.** Si el archivo está solo «en línea» (no descargado), ábrelo o márcalo como
 disponible sin conexión y vuelve a analizar.
+
+**Con *Solo exámenes oficiales* no sale ninguna pregunta, o salen pocas.** Mira el número junto a cada examen.
+Si filtras por temas, solo cuentan las preguntas oficiales que tienen tema asignado: al importar el examen se
+proponen temas automáticamente, pero no para todas. Asígnalos en **Banco** (filtra por *sin tema*). Recuerda
+también que las anuladas no se usan nunca.
 
 **Al importar un examen aparecen avisos de sustituciones.** Significa que la lista de sustituciones del
 tribunal no coincide con la que calcula la aplicación (la anulada y la reserva que la sustituye). Revisa la

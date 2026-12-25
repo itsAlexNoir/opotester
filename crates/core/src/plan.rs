@@ -87,6 +87,10 @@ pub struct TestConfig {
     /// Restrict to exactly these questions (e.g. «repasar las falladas de este test»); empty means no restriction.
     #[serde(default)]
     pub ids: Vec<i64>,
+    /// Restrict to questions of official exams: `None` means the whole bank, `Some([])` any
+    /// imported exam, `Some(ids)` only these exams.
+    #[serde(default)]
+    pub exams: Option<Vec<String>>,
     #[serde(default)]
     pub weighting: Weighting,
     /// Failed and due questions first, then never-seen ones, then the rest.
@@ -117,6 +121,7 @@ impl TestConfig {
             topics: vec![],
             subset: Subset::Any,
             ids: vec![],
+            exams: None,
             weighting: Weighting::Uniform,
             review_first: false,
             timer: profile.time_limit_min.map_or(Timer::Stopwatch, |minutes| Timer::Countdown { minutes }),
@@ -136,6 +141,7 @@ impl TestConfig {
             topics: vec![],
             subset: Subset::Any,
             ids: vec![],
+            exams: None,
             weighting: Weighting::Weak,
             review_first: true,
             timer: Timer::None,
@@ -153,6 +159,11 @@ impl TestConfig {
     pub fn of_questions(label: &str, ids: Vec<i64>) -> Self {
         Self { count: ids.len() as u32, ids, weighting: Weighting::Uniform, review_first: false, shuffle_questions: false, ..Self::practice(label, 0) }
     }
+
+    /// Practice drawn only from questions of official exams (`exams` empty = every exam).
+    pub fn from_official_exams(label: &str, count: u32, exams: Vec<String>) -> Self {
+        Self { exams: Some(exams), weighting: Weighting::Uniform, review_first: false, ..Self::practice(label, count) }
+    }
 }
 
 /// What the store knows about one question that could go in the test.
@@ -168,6 +179,8 @@ pub struct Candidate {
     pub due: bool,
     /// 0 = the user knows this topic well, 1 = knows it badly (0.5 when there is no record).
     pub weakness: f64,
+    /// Ids of the official exams this question appeared in (not annulled there).
+    pub exams: Vec<String>,
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -204,7 +217,8 @@ fn eligible(c: &Candidate, cfg: &TestConfig) -> bool {
         Subset::Flagged => c.flagged,
         Subset::Due => c.due,
     };
-    subset && (cfg.ids.is_empty() || cfg.ids.contains(&c.id)) && (cfg.topics.is_empty() || c.topics.iter().any(|t| cfg.topics.contains(t)))
+    let origin = cfg.exams.as_ref().is_none_or(|want| !c.exams.is_empty() && (want.is_empty() || c.exams.iter().any(|e| want.contains(e))));
+    subset && origin && (cfg.ids.is_empty() || cfg.ids.contains(&c.id)) && (cfg.topics.is_empty() || c.topics.iter().any(|t| cfg.topics.contains(t)))
 }
 
 /// How many questions could go in a test with these settings, ignoring how many were asked for.
@@ -313,7 +327,7 @@ mod tests {
     }
 
     fn cand(id: i64, topic: u32) -> Candidate {
-        Candidate { id, topics: vec![topic], n_options: 4, seen: false, failed: false, flagged: false, due: false, weakness: 0.5 }
+        Candidate { id, topics: vec![topic], n_options: 4, seen: false, failed: false, flagged: false, due: false, weakness: 0.5, exams: vec![] }
     }
 
     fn bank(n: i64) -> Vec<Candidate> {
@@ -470,6 +484,37 @@ mod tests {
         let r = plan(&p, &cfg, &b, 2);
         assert_eq!(ids(&r), vec![5, 9, 33], "bank order, no shuffle");
         assert_eq!(available(&TestConfig::practice("x", 5), &b), 100);
+    }
+
+    #[test]
+    fn official_origin_keeps_only_questions_of_the_chosen_exams() {
+        let p = tec();
+        let mut b = bank(100);
+        for c in b.iter_mut().take(20) {
+            c.exams = vec!["tec-2023".into()];
+        }
+        for c in b.iter_mut().skip(15).take(15) {
+            c.exams.push("tec-2025".into());
+        }
+        // 1–14 only 2023, 15–20 both, 21–30 only 2025, 31–100 own bank.
+        let any = TestConfig::from_official_exams("x", 100, vec![]);
+        assert_eq!(available(&any, &b), 30);
+        let r = plan(&p, &any, &b, 3);
+        assert!(r.items.iter().all(|i| i.question_id <= 30), "nothing from the own bank");
+        assert_eq!(available(&TestConfig::from_official_exams("x", 100, vec!["tec-2023".into()]), &b), 20);
+        assert_eq!(available(&TestConfig::from_official_exams("x", 100, vec!["tec-2025".into()]), &b), 15);
+        assert_eq!(available(&TestConfig::from_official_exams("x", 100, vec!["tec-2023".into(), "tec-2025".into()]), &b), 30);
+        assert_eq!(available(&TestConfig::from_official_exams("x", 100, vec!["nope".into()]), &b), 0);
+        // Other filters still apply on top.
+        let mut cfg = TestConfig::from_official_exams("x", 100, vec![]);
+        b[0].failed = true;
+        b[40].failed = true;
+        cfg.subset = Subset::Failed;
+        assert_eq!(ids(&plan(&p, &cfg, &b, 1)), vec![1]);
+        // The whole bank is the default, and old saved configs still read.
+        assert_eq!(available(&TestConfig::practice("x", 5), &b), 100);
+        let old: TestConfig = serde_json::from_str(r#"{"label":"x","mode":"practice","count":5,"timer":{"kind":"none"}}"#).unwrap();
+        assert_eq!(old.exams, None);
     }
 
     #[test]

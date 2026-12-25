@@ -4,9 +4,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 
 use clap::{Parser, Subcommand};
-use opotester_core::TopicSuggester;
+use opotester_core::{Mode, Subset, TestConfig, Timer, TopicSuggester, plan};
 use opotester_import::{Format, ParsedExam, Preview, Severity, resolve_files, scan};
-use opotester_store::{Store, backup, bank, default_db_path, exams, export, queries, questions};
+use opotester_store::{Store, backup, bank, default_db_path, exams, export, queries, questions, review, sessions};
 
 #[derive(Parser)]
 #[command(name = "opotester-cli", version, about = "Valida e importa preguntas y temarios para OpoTester")]
@@ -70,6 +70,42 @@ enum Command {
         #[arg(long)]
         db: Option<PathBuf>,
     },
+    /// Prepara un test: lo escribe en Markdown (preguntas y plantilla al final) y, con `--start`,
+    /// lo deja guardado para hacerlo en la aplicación.
+    Test {
+        /// Perfil que da el temario y la puntuación.
+        #[arg(long, default_value = "tecnologos-opi-d3")]
+        profile: String,
+        /// Solo preguntas de exámenes oficiales (de todos, o de los indicados con `--exam`).
+        #[arg(long)]
+        official: bool,
+        /// Solo preguntas de este examen oficial (se puede repetir; implica `--official`).
+        #[arg(long = "exam", value_name = "ID")]
+        exams: Vec<String>,
+        /// Número de preguntas.
+        #[arg(long, default_value_t = 30)]
+        count: u32,
+        /// Solo estos temas del temario del perfil (se puede repetir).
+        #[arg(long = "topic", value_name = "N")]
+        topics: Vec<u32>,
+        /// Qué preguntas: `any`, `unseen`, `failed`, `flagged` o `due`.
+        #[arg(long, default_value = "any")]
+        subset: SubsetArg,
+        /// Mezclar las alternativas.
+        #[arg(long)]
+        shuffle_options: bool,
+        /// Semilla para repetir exactamente el mismo test.
+        #[arg(long)]
+        seed: Option<u64>,
+        /// Guardarlo como test sin terminar para hacerlo en la aplicación (modo examen).
+        #[arg(long)]
+        start: bool,
+        /// Archivo de salida; sin él se escribe por la salida estándar.
+        #[arg(long)]
+        out: Option<PathBuf>,
+        #[arg(long)]
+        db: Option<PathBuf>,
+    },
     /// Lista los exámenes oficiales importados.
     Exams {
         #[arg(long)]
@@ -121,6 +157,27 @@ struct ExamArgs {
     /// PDF con la plantilla provisional; la definitiva la corrige.
     #[arg(long)]
     provisional: Option<PathBuf>,
+}
+
+#[derive(clap::ValueEnum, Clone, Copy)]
+enum SubsetArg {
+    Any,
+    Unseen,
+    Failed,
+    Flagged,
+    Due,
+}
+
+impl From<SubsetArg> for Subset {
+    fn from(s: SubsetArg) -> Self {
+        match s {
+            SubsetArg::Any => Subset::Any,
+            SubsetArg::Unseen => Subset::Unseen,
+            SubsetArg::Failed => Subset::Failed,
+            SubsetArg::Flagged => Subset::Flagged,
+            SubsetArg::Due => Subset::Due,
+        }
+    }
 }
 
 #[derive(clap::ValueEnum, Clone, Copy)]
@@ -213,6 +270,66 @@ fn run(cli: Cli) -> Result<ExitCode, String> {
             if !no_tags {
                 let valid = exam.questions.iter().filter(|q| !q.annulled).count();
                 println!("Temas propuestos para {} de {valid} preguntas (revísalos en la aplicación).", topics.len());
+            }
+            Ok(ExitCode::SUCCESS)
+        }
+        Command::Test { profile, official, exams: wanted, count, topics, subset, shuffle_options, seed, start, out, db } => {
+            let store = open(db)?;
+            let known = store.call_blocking(|c| exams::list_exams(c)).map_err(|e| e.to_string())?;
+            if let Some(bad) = wanted.iter().find(|w| !known.iter().any(|e| &e.id == *w)) {
+                return Err(format!("no existe el examen «{bad}» (mira `opotester-cli exams`)"));
+            }
+            let only_official = official || !wanted.is_empty();
+            if only_official && known.is_empty() {
+                return Err("no hay exámenes oficiales importados (usa `opotester-cli import-exam`)".into());
+            }
+            let label = if wanted.is_empty() { "Preguntas de exámenes oficiales".to_string() } else { format!("Preguntas de {}", wanted.join(", ")) };
+            let mut cfg = if only_official { TestConfig::from_official_exams(&label, count, wanted) } else { TestConfig::practice("Test desde la línea de órdenes", count) };
+            cfg.weighting = opotester_core::Weighting::Uniform;
+            cfg.review_first = false;
+            cfg.topics = topics;
+            cfg.subset = subset.into();
+            cfg.shuffle_options = shuffle_options;
+            if start {
+                cfg.mode = Mode::Exam;
+                cfg.timer = Timer::Stopwatch;
+                cfg.auto_submit = false;
+            }
+            let seed = seed.unwrap_or_else(|| std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(1, |d| d.as_nanos() as u64));
+            let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_millis() as i64);
+            let wanted_profile = profile.clone();
+            let made = store
+                .call_blocking(move |c| {
+                    let Some(p) = queries::list_profiles(c)?.into_iter().find(|p| p.id == wanted_profile) else { return Ok(None) };
+                    let candidates = review::candidates(c, &p.syllabus, now)?;
+                    let planned = plan(&p, &cfg, &candidates, seed);
+                    let mut shown = Vec::with_capacity(planned.items.len());
+                    for item in &planned.items {
+                        if let Some(q) = questions::get_question(c, item.question_id)? {
+                            shown.push((q, item.option_order.clone()));
+                        }
+                    }
+                    let session = if start && !planned.items.is_empty() { Some(sessions::create_session(c, &planned.scoring, &cfg, &planned.items, now)?) } else { None };
+                    Ok(Some((cfg, planned.shortfalls, shown, session)))
+                })
+                .map_err(|e| e.to_string())?;
+            let (cfg, shortfalls, shown, session) = made.ok_or_else(|| format!("no existe el perfil «{profile}»"))?;
+            if shown.is_empty() {
+                return Err("ninguna pregunta cumple esos criterios".into());
+            }
+            if let Some(s) = shortfalls.first() {
+                eprintln!("Solo hay {} preguntas de las {} pedidas; se usan todas.", s.got, s.wanted);
+            }
+            let text = test_markdown(&cfg.label, &shown);
+            match out {
+                Some(path) => {
+                    std::fs::write(&path, text).map_err(|e| format!("{}: {e}", path.display()))?;
+                    eprintln!("Escrito {} ({} preguntas)", path.display(), shown.len());
+                }
+                None => print!("{text}"),
+            }
+            if let Some(id) = session {
+                eprintln!("Guardado como test sin terminar (n.º {id}): ábrelo en la aplicación para hacerlo.");
             }
             Ok(ExitCode::SUCCESS)
         }
@@ -317,6 +434,28 @@ fn report(preview: &Preview) {
         preview.warning_count(),
         preview.error_count()
     );
+}
+
+/// The test as Markdown in the layout the importer reads: numbered questions, lettered options
+/// in the order they were drawn, and the key in one `*Respuestas*` line at the end.
+fn test_markdown(label: &str, shown: &[(questions::StoredQuestion, Vec<u8>)]) -> String {
+    const LETTERS: &[u8] = b"abcdefghij";
+    let mut s = format!("# {label}\n\n");
+    let mut key = Vec::with_capacity(shown.len());
+    for (n, (q, order)) in shown.iter().enumerate() {
+        let n = n + 1;
+        s.push_str(&format!("**{n}.** {}\n\n", q.stem));
+        for (shown_at, &original) in order.iter().enumerate() {
+            let letter = LETTERS.get(shown_at).map_or('?', |&b| b as char);
+            s.push_str(&format!("{letter}) {}\n", q.options.get(original as usize).map_or("", String::as_str)));
+            if original as usize == q.correct {
+                key.push(format!("{n}-{letter}"));
+            }
+        }
+        s.push('\n');
+    }
+    s.push_str(&format!("*Respuestas 1-{}: {}.*\n", shown.len(), key.join(" · ")));
+    s
 }
 
 fn read_exam(args: &ExamArgs, source: &str) -> Result<ParsedExam, String> {

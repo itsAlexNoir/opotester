@@ -17,6 +17,7 @@ enum Preset {
     Scope,
     Failed,
     Due,
+    FromExams,
     Custom,
 }
 
@@ -27,6 +28,7 @@ fn config_for(preset: Preset, profile: &ExamProfile) -> TestConfig {
         Preset::Scope => TestConfig { weighting: Weighting::Uniform, review_first: false, ..TestConfig::practice("Por bloque o tema", 30) },
         Preset::Failed => TestConfig { subset: Subset::Failed, weighting: Weighting::Uniform, review_first: false, ..TestConfig::practice("Solo falladas", 40) },
         Preset::Due => TestConfig { subset: Subset::Due, weighting: Weighting::Uniform, review_first: false, ..TestConfig::practice("Pendientes de repaso", 40) },
+        Preset::FromExams => TestConfig::from_official_exams("Preguntas de exámenes oficiales", 30, vec![]),
         Preset::Custom => TestConfig { weighting: Weighting::Uniform, review_first: false, mode: Mode::Exam, timer: Timer::None, auto_submit: false, ..TestConfig::practice("Test personalizado", 20) },
     }
 }
@@ -91,10 +93,11 @@ fn Builder(profile: ExamProfile) -> Element {
             });
         })
     };
-    let official_exams: Vec<exams::ExamSummary> = match &*official.read_unchecked() {
-        Some(Ok(v)) => v.iter().filter(|e| e.syllabus == profile.syllabus).cloned().collect(),
+    let all_exams: Vec<exams::ExamSummary> = match &*official.read_unchecked() {
+        Some(Ok(v)) => v.clone(),
         _ => vec![],
     };
+    let official_exams: Vec<exams::ExamSummary> = all_exams.iter().filter(|e| e.syllabus == profile.syllabus).cloned().collect();
 
     let pool: Vec<Candidate> = match &*candidates.read_unchecked() {
         Some(Ok(v)) => v.clone(),
@@ -182,6 +185,9 @@ fn Builder(profile: ExamProfile) -> Element {
             PresetCard { title: "Por bloque o tema", text: "Practica solo lo que elijas del temario.", on: preset() == Preset::Scope, pick: move |_| pick.call(Preset::Scope) }
             PresetCard { title: "Solo falladas", text: "Las preguntas cuya última respuesta fue un error.", on: preset() == Preset::Failed, pick: move |_| pick.call(Preset::Failed) }
             PresetCard { title: "Pendientes de repaso", text: "Las que toca ver otra vez según tu calendario de repaso.", on: preset() == Preset::Due, pick: move |_| pick.call(Preset::Due) }
+            if !all_exams.is_empty() {
+                PresetCard { title: "Preguntas oficiales", text: "Solo preguntas reales de exámenes anteriores, mezcladas y filtradas a tu gusto.", on: preset() == Preset::FromExams, pick: move |_| pick.call(Preset::FromExams) }
+            }
             PresetCard { title: "Personalizado", text: "Tú decides cada ajuste.", on: preset() == Preset::Custom, pick: move |_| pick.call(Preset::Custom) }
         }
 
@@ -269,6 +275,10 @@ fn Builder(profile: ExamProfile) -> Element {
             }
         }
 
+        if !all_exams.is_empty() {
+            OriginPicker { exams: all_exams.clone(), pool: pool.clone(), selected: c.exams.clone(), on_change: move |e: Option<Vec<String>>| cfg.with_mut(|c| c.exams = e) }
+        }
+
         if !is_official {
             match &*syllabus.read_unchecked() {
                 Some(Ok(Some(s))) => rsx! {
@@ -324,6 +334,55 @@ fn subset_from(s: &str) -> Subset {
         "flagged" => Subset::Flagged,
         "due" => Subset::Due,
         _ => Subset::Any,
+    }
+}
+
+/// Whole bank, or only questions of official exams (all of them, or the ones ticked).
+#[component]
+fn OriginPicker(exams: Vec<exams::ExamSummary>, pool: Vec<Candidate>, selected: Option<Vec<String>>, on_change: EventHandler<Option<Vec<String>>>) -> Element {
+    let only_official = selected.is_some();
+    let chosen: Vec<String> = selected.clone().unwrap_or_default();
+    let in_exam = |id: &str| pool.iter().filter(|c| c.exams.iter().any(|e| e == id)).count();
+    rsx! {
+        section { class: "panel",
+            h2 { "Origen de las preguntas" }
+            label { class: "field",
+                span { class: "field-label", "Sacar las preguntas de" }
+                select {
+                    value: if only_official { "official" } else { "bank" },
+                    onchange: move |e| on_change.call(if e.value() == "official" { Some(vec![]) } else { None }),
+                    option { value: "bank", selected: !only_official, "Todo el banco" }
+                    option { value: "official", selected: only_official, "Solo exámenes oficiales" }
+                }
+            }
+            if only_official {
+                p { class: "muted", if chosen.is_empty() { "Todos los exámenes. Marca alguno para limitarlo." } else { "{chosen.len()} examen(es) elegidos." } }
+                div { class: "checks",
+                    for e in exams.iter() {
+                        {
+                            let (id, chosen_e) = (e.id.clone(), chosen.clone());
+                            let n = in_exam(&e.id);
+                            rsx! {
+                                label { key: "{e.id}", class: "check",
+                                    input {
+                                        r#type: "checkbox", checked: chosen.contains(&e.id),
+                                        onchange: move |ev| {
+                                            let mut next = chosen_e.clone();
+                                            next.retain(|x| x != &id);
+                                            if ev.checked() { next.push(id.clone()); }
+                                            next.sort();
+                                            on_change.call(Some(next));
+                                        },
+                                    }
+                                    "{e.name} "
+                                    span { class: "muted", "({n} preguntas)" }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

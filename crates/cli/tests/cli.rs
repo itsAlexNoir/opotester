@@ -87,3 +87,75 @@ fn a_missing_path_is_a_clear_error() {
     assert!(out(&o).contains("no se puede leer /no/existe/nada"), "{}", out(&o));
     assert!(out(&o).contains("0 preguntas · 0 avisos · 1 errores"), "{}", out(&o));
 }
+
+/// A database with one small official exam (question 2 annulled) and one question of the own bank.
+fn db_with_official_exam(d: &Path) -> PathBuf {
+    use opotester_core::{ExamInput, ExamItemInput, QuestionDraft, TopicRef, builtin};
+    let db = d.join("test.db");
+    let store = opotester_store::Store::open(&db).unwrap();
+    let draft = |n: u32, stem: &str, source: &str| QuestionDraft {
+        number: n,
+        stem: stem.into(),
+        options: vec!["uno".into(), "dos".into(), "tres".into(), "cuatro".into()],
+        correct: (n as usize) % 4,
+        explanation: None,
+        reference: None,
+        source: source.into(),
+        topics: vec![TopicRef::new("tec-d3", 12)],
+    };
+    let own = draft(9, "Pregunta propia", "own:x");
+    store.call_blocking(move |c| opotester_store::questions::upsert_questions(c, &[own])).unwrap();
+    let mut profile = builtin::profiles().unwrap().into_iter().find(|p| p.id == "tecnologos-opi-d3").unwrap();
+    profile.sections[0].questions = 3;
+    profile.sections[0].reserve = 1;
+    let items = (1..=4)
+        .map(|n| ExamItemInput { number: n, draft: draft(n, &format!("Oficial {n}"), "official:2099"), reserve: n == 4, annulled: n == 2, section_id: "all".into() })
+        .collect();
+    let input = ExamInput { id: "ex-2099".into(), name: "Examen 2099".into(), year: Some(2099), profile, source: "official:2099".into(), items };
+    store.call_blocking(move |c| opotester_store::exams::import_exam(c, &input)).unwrap();
+    db
+}
+
+#[test]
+fn test_command_draws_only_official_questions_and_can_save_the_test() {
+    let d = workdir("test-official");
+    let db = db_with_official_exam(&d);
+    let db = db.to_str().unwrap();
+
+    let o = cli(&["test", "--official", "--count", "10", "--seed", "3", "--db", db]);
+    assert!(o.status.success(), "{}", out(&o));
+    let md = String::from_utf8_lossy(&o.stdout);
+    assert!(md.starts_with("# Preguntas de exámenes oficiales"), "{md}");
+    for n in [1, 3, 4] {
+        assert!(md.contains(&format!("Oficial {n}")), "{md}");
+    }
+    assert!(!md.contains("Oficial 2") && !md.contains("Pregunta propia"), "no annulled, no own bank: {md}");
+    // Each printed key letter is the stored key: «Oficial n» has its right answer at n % 4.
+    let key = md.lines().find(|l| l.starts_with("*Respuestas 1-3: ")).expect("key line");
+    let stems: Vec<&str> = md.split("**").map(str::trim_start).filter(|b| b.starts_with("Oficial ")).collect();
+    assert_eq!(stems.len(), 3);
+    for (i, block) in stems.iter().enumerate() {
+        let n: usize = block["Oficial ".len()..].split_whitespace().next().unwrap().parse().unwrap();
+        let letter = ["a", "b", "c", "d"][n % 4];
+        assert!(key.contains(&format!("{}-{letter}", i + 1)), "question {} (Oficial {n}) should be {letter}: {key}", i + 1);
+    }
+    assert!(out(&o).contains("Solo hay 3 preguntas de las 10 pedidas"));
+
+    // The printed key matches the stored key (correct = n % 4 → "uno".."cuatro").
+    let back = d.join("back");
+    std::fs::create_dir_all(&back).unwrap();
+    std::fs::write(back.join("12_vuelta_preguntas.md"), md.as_bytes()).unwrap();
+    let v = cli(&["validate", back.to_str().unwrap()]);
+    assert!(v.status.success() && out(&v).contains("3 preguntas · 0 avisos · 0 errores"), "the output is importable: {}", out(&v));
+
+    let one = cli(&["test", "--exam", "ex-2099", "--count", "2", "--start", "--db", db]);
+    assert!(one.status.success(), "{}", out(&one));
+    assert!(out(&one).contains("Guardado como test sin terminar"));
+    let store = opotester_store::Store::open(Path::new(db)).unwrap();
+    let open_tests: i64 = store.call_blocking(|c| Ok(c.query_row("SELECT count(*) FROM test_session WHERE finished_at IS NULL", [], |r| r.get(0))?)).unwrap();
+    assert_eq!(open_tests, 1);
+
+    let bad = cli(&["test", "--exam", "nope", "--db", db]);
+    assert!(!bad.status.success() && out(&bad).contains("no existe el examen «nope»"), "{}", out(&bad));
+    std::fs::remove_dir_all(d).unwrap();
+}
